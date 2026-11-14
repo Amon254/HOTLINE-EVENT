@@ -80,7 +80,7 @@ export default function AboutPage() {
             La référence des lieux<br />événementiels en Côte d'Ivoire
           </h1>
           <p style={{ fontSize: '1.1rem', opacity: 0.85, maxWidth: 580, margin: '0 auto 36px', lineHeight: 1.7 }}>
-            EventHotline connecte les organisateurs d'événements aux meilleurs espaces
+            Event Pro International connecte les organisateurs d'événements aux meilleurs espaces
             disponibles en Côte d'Ivoire. Simple, rapide, fiable.
           </p>
           <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -119,7 +119,7 @@ export default function AboutPage() {
               </h2>
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 16, fontSize: 15 }}>
                 Trouver le bon espace pour un événement en Côte d'Ivoire n'était pas simple : 
-                informations éparpillées, tarifs opaques, disponibilités inconnues. EventHotline 
+                informations éparpillées, tarifs opaques, disponibilités inconnues. Event Pro International 
                 change cela.
               </p>
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 28, fontSize: 15 }}>
@@ -145,7 +145,7 @@ export default function AboutPage() {
               {[
                 { bg: 'var(--brand-green)', emoji: '🏛️', label: 'Espaces uniques' },
                 { bg: '#C9A84C', emoji: '🎉', label: 'Événements mémorables' },
-                { bg: '#2D9E6B', emoji: '📍', label: 'Toute la CI' },
+                { bg: '#333333', emoji: '📍', label: 'Toute la CI' },
                 { bg: 'var(--brand-green-dark)', emoji: '⭐', label: 'Qualité garantie' },
               ].map(({ bg, emoji, label }) => (
                 <div key={label} style={{
@@ -185,7 +185,7 @@ export default function AboutPage() {
                 }}>{step}</div>
                 <div style={{
                   width: 48, height: 48, borderRadius: 12,
-                  background: '#E8F5EE', display: 'flex', alignItems: 'center',
+                  background: '#F2F2F2', display: 'flex', alignItems: 'center',
                   justifyContent: 'center', color: 'var(--brand-green)', marginBottom: 16,
                 }}>
                   {[<MapPin size={22} />, <Star size={22} />, <Clock size={22} />, <CheckCircle size={22} />][i]}
@@ -212,7 +212,7 @@ export default function AboutPage() {
                 border: '1px solid var(--border)', textAlign: 'center',
               }}>
                 <div style={{
-                  width: 56, height: 56, borderRadius: 16, background: '#E8F5EE',
+                  width: 56, height: 56, borderRadius: 16, background: '#F2F2F2',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   color: 'var(--brand-green)', margin: '0 auto 18px',
                 }}>{icon}</div>
@@ -260,7 +260,7 @@ export default function AboutPage() {
           <Building2 size={36} style={{ margin: '0 auto 16px', opacity: 0.9 }} />
           <h2 style={{ fontSize: '1.8rem', marginBottom: 14 }}>Vous gérez un espace événementiel ?</h2>
           <p style={{ opacity: 0.85, maxWidth: 520, margin: '0 auto 32px', lineHeight: 1.7 }}>
-            Rejoignez EventHotline et touchez des milliers d'organisateurs d'événements.
+            Rejoignez Event Pro International et touchez des milliers d'organisateurs d'événements.
             Inscription gratuite, visibilité immédiate.
           </p>
           <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -290,7 +290,7 @@ export default function AboutPage() {
                 padding: '24px 20px', background: 'var(--surface)', borderRadius: 14,
                 border: '1px solid var(--border)', textAlign: 'center',
               }}>
-                <div style={{ width: 48, height: 48, borderRadius: 12, background: '#E8F5EE', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand-green)', margin: '0 auto 14px' }}>
+                <div style={{ width: 48, height: 48, borderRadius: 12, background: '#F2F2F2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand-green)', margin: '0 auto 14px' }}>
                   {icon}
                 </div>
                 <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>{title}</div>

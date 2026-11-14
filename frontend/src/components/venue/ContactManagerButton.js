@@ -89,7 +89,7 @@ export default function ContactManagerButton({ venue }) {
                     style={{
                       padding: '5px 12px', borderRadius: 20, fontSize: 12,
                       border: '1.5px solid var(--border)',
-                      background: message === suggestion ? '#E8F5EE' : '#fff',
+                      background: message === suggestion ? '#F2F2F2' : '#fff',
                       color: message === suggestion ? 'var(--brand-green)' : 'var(--text-secondary)',
                       cursor: 'pointer', transition: 'all 0.15s',
                     }}

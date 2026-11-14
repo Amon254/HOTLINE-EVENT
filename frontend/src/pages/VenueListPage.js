@@ -32,7 +32,7 @@ function Card({ v, fav, onFav, inCompare, onCompare }) {
           <img src={img} alt={v.name} loading="lazy" />
           <div className="ph-vcard__tag" style={{ display: 'flex', gap: 6 }}>
             {v.is_featured && <span className="ph-pill ph-pill--gold"><Crown size={11} /> Vedette</span>}
-            {v.category?.name && <span className="ph-pill" style={{ background: 'rgba(255,255,255,.92)', color: '#10261C' }}>{v.category.name}</span>}
+            {v.category?.name && <span className="ph-pill" style={{ background: 'rgba(255,255,255,.92)', color: '#111111' }}>{v.category.name}</span>}
           </div>
         </div>
         <div className="ph-vcard__body">
@@ -42,7 +42,7 @@ function Card({ v, fav, onFav, inCompare, onCompare }) {
             <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><Users size={13} />{v.capacity_min}–{v.capacity_max}</span>
             {v.average_rating ? <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><Star size={13} fill="#C9A84C" color="#C9A84C" />{v.average_rating} ({v.reviews_count})</span> : null}
           </div>
-          {v.short_description && <p style={{ margin: '0 0 10px', fontSize: 13, color: '#3b4a42', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{v.short_description}</p>}
+          {v.short_description && <p style={{ margin: '0 0 10px', fontSize: 13, color: '#404040', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{v.short_description}</p>}
           {am.length > 0 && (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
               {am.map(([k, l, Icon]) => <span key={k} className="ph-pill ph-pill--green" style={{ fontWeight: 600 }}><Icon size={11} />{l}</span>)}
@@ -56,7 +56,7 @@ function Card({ v, fav, onFav, inCompare, onCompare }) {
         </div>
       </Link>
       <button className="ph-iconbtn" style={{ position: 'absolute', top: 10, right: 10 }} onClick={() => onFav(v)} aria-pressed={fav} aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}>
-        <Heart size={19} fill={fav ? '#C0392B' : 'none'} color={fav ? '#C0392B' : '#10261C'} />
+        <Heart size={19} fill={fav ? '#C0392B' : 'none'} color={fav ? '#C0392B' : '#111111'} />
       </button>
       <button className="ph-chip" style={{ position: 'absolute', top: 10, left: 10, display: 'none' }} onClick={() => onCompare(v)}>{inCompare ? '✓' : '+'}</button>
       <div style={{ padding: '0 16px 14px' }}>
@@ -160,7 +160,7 @@ export default function VenueListPage() {
         <div className="ph-wrap">
           <div style={{ display: 'flex', gap: 8 }}>
             <div style={{ position: 'relative', flex: 1 }}>
-              <Search size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#6B6F66' }} />
+              <Search size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#6B6B6B' }} />
               <input className="ph-input" style={{ paddingLeft: 40, borderRadius: 999 }} placeholder="Salle, quartier, type de lieu…" value={searchText} onChange={(e) => setSearchText(e.target.value)} aria-label="Rechercher" />
             </div>
             <button className="ph-btn ph-btn--green" style={{ minWidth: 48, padding: '0 16px' }} onClick={openSheet} aria-label="Filtres">

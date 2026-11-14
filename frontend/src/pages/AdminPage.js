@@ -15,16 +15,16 @@ import { UsersTab, UserModal, VenueModal, ReviewsTab, CategoriesTab, PlansTab, a
 const fmt    = (n) => new Intl.NumberFormat("fr-CI").format(n || 0);
 const fmtDt  = (d) => d ? new Date(d).toLocaleDateString("fr-CI",{day:"numeric",month:"short",year:"numeric"}) : "—";
 const fmtFull= (d) => d ? new Date(d).toLocaleString("fr-CI",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "—";
-const COLORS  = ["#1B6B4A","#0A0E0C","#34D399","#6B7280","#86EFAC","#15803D","#9CA3AF","#065F46"];
+const COLORS  = ["#111111","#0A0A0A","#34D399","#6B7280","#86EFAC","#15803D","#9CA3AF","#065F46"];
 const OP_LOGOS= {wave:"🌊",orange_money:"🟠",mtn_money:"🟡",moov_money:"🔵"};
 
-const STATUS_VENUE={active:{label:"Actif",bg:"#E8F5EE",color:"#1B6B4A"},pending:{label:"En attente",bg:"#F1F5F3",color:"#14532D"},inactive:{label:"Inactif",bg:"#F3F4F6",color:"#6B7280"}};
-const STATUS_RES={pending:{label:"En attente",bg:"#F1F5F3",color:"#14532D"},confirmed:{label:"Confirmée",bg:"#E8F5EE",color:"#1B6B4A"},cancelled:{label:"Annulée",bg:"#FEF2F2",color:"#dc2626"},completed:{label:"Terminée",bg:"#F3F4F6",color:"#6B7280"}};
-const STATUS_PAY={pending:{label:"En attente",bg:"#F1F5F3",color:"#14532D"},confirmed:{label:"Confirmé",bg:"#E8F5EE",color:"#1B6B4A"},rejected:{label:"Rejeté",bg:"#FEF2F2",color:"#dc2626"}};
+const STATUS_VENUE={active:{label:"Actif",bg:"#F2F2F2",color:"#111111"},pending:{label:"En attente",bg:"#F5F5F5",color:"#14532D"},inactive:{label:"Inactif",bg:"#F3F4F6",color:"#6B7280"}};
+const STATUS_RES={pending:{label:"En attente",bg:"#F5F5F5",color:"#14532D"},confirmed:{label:"Confirmée",bg:"#F2F2F2",color:"#111111"},cancelled:{label:"Annulée",bg:"#FEF2F2",color:"#dc2626"},completed:{label:"Terminée",bg:"#F3F4F6",color:"#6B7280"}};
+const STATUS_PAY={pending:{label:"En attente",bg:"#F5F5F5",color:"#14532D"},confirmed:{label:"Confirmé",bg:"#F2F2F2",color:"#111111"},rejected:{label:"Rejeté",bg:"#FEF2F2",color:"#dc2626"}};
 
 function Badge({status,map}){const s=map[status]||{label:status,bg:"#F3F4F6",color:"#6B7280"};return <span style={{display:"inline-flex",alignItems:"center",gap:3,padding:"3px 10px",borderRadius:20,fontSize:11,fontWeight:600,background:s.bg,color:s.color,whiteSpace:"nowrap"}}>{s.label}</span>;}
 
-function Sparkline({data,color="#1B6B4A",h=36}){
+function Sparkline({data,color="#111111",h=36}){
   if(!data||data.length<2)return null;
   const max=Math.max(...data,1),w=100;
   const pts=data.map((v,i)=>`${(i/(data.length-1))*w},${h-(v/max)*h*0.85-2}`).join(" ");
@@ -61,7 +61,7 @@ function LineChart({data,labelKey,series,height=200}){
   );
 }
 
-function BarChart({data,labelKey,valueKey,color="#1B6B4A",height=160,secondKey,secondColor="#34D399"}){
+function BarChart({data,labelKey,valueKey,color="#111111",height=160,secondKey,secondColor="#34D399"}){
   if(!data||!data.length)return <div style={{height,display:"flex",alignItems:"center",justifyContent:"center",color:"#9CA3AF",fontSize:13}}>Pas encore de données</div>;
   const max=Math.max(...data.map(d=>Math.max(d[valueKey]||0,d[secondKey]||0)),1);
   const bw=Math.min(30,Math.floor(560/data.length)-6);
@@ -126,12 +126,12 @@ function DonutChart({data,labelKey,valueKey}){
   );
 }
 
-function StatCard({icon,value,label,sub,color="#1B6B4A",trend,sparkData}){
+function StatCard({icon,value,label,sub,color="#111111",trend,sparkData}){
   return(
     <div style={{background:"#fff",borderRadius:16,padding:"18px 20px",border:"1px solid var(--border)",boxShadow:"0 1px 4px rgba(0,0,0,0.06)"}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}}>
         <div style={{width:40,height:40,borderRadius:12,background:`${color}18`,display:"flex",alignItems:"center",justifyContent:"center",color}}>{icon}</div>
-        {trend!==undefined&&<span style={{fontSize:11,fontWeight:700,display:"flex",alignItems:"center",gap:3,color:trend===0?"#6B7280":trend>0?"#1B6B4A":"#dc2626",background:trend===0?"#F3F4F6":trend>0?"#E8F5EE":"#FEF2F2",padding:"2px 8px",borderRadius:20}}>
+        {trend!==undefined&&<span style={{fontSize:11,fontWeight:700,display:"flex",alignItems:"center",gap:3,color:trend===0?"#6B7280":trend>0?"#111111":"#dc2626",background:trend===0?"#F3F4F6":trend>0?"#F2F2F2":"#FEF2F2",padding:"2px 8px",borderRadius:20}}>
           {trend===0?<Minus size={10}/>:trend>0?<ArrowUpRight size={10}/>:<ArrowDownRight size={10}/>}{Math.abs(trend)}%
         </span>}
       </div>
@@ -242,38 +242,38 @@ export default function AdminPage(){
   const sparkRes   =charts?.res_by_month?.map(d=>d.total)||[];
 
   return(
-    <div className={`adm adm-${theme}`} style={{minHeight:"100vh",background:"#F4F6F5",display:"flex"}}>
+    <div className={`adm adm-${theme}`} style={{minHeight:"100vh",background:"#F5F5F5",display:"flex"}}>
       <style>{`
-        .adm{font-family:Inter,system-ui,sans-serif;color:#0A0E0C}
+        .adm{font-family:Inter,system-ui,sans-serif;color:#0A0A0A}
         .adm h1,.adm h2,.adm h3{font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em}
-        .adm table th{background:#F4F6F5!important}
+        .adm table th{background:#F5F5F5!important}
         .adm table tr:hover td{background:#F7FAF8}
         .adm .input{border-radius:10px}
         .adm-green{background:#EAF2ED!important}
-        .adm-green .adm-side{background:#0F3D2B!important}
+        .adm-green .adm-side{background:#0A0A0A!important}
         .adm-green .adm-head{background:rgba(255,255,255,.9)!important}
-        .adm-dark{background:#0B0F0D!important;color:#E8ECEA;--border:#242C28;--surface:#0F1411;--surface-2:#1A211E;--text-primary:#E8ECEA;--text-secondary:#B4BDB8;--text-muted:#8A948F;--white:#141A17}
+        .adm-dark{background:#0B0F0D!important;color:#E5E5E5;--border:#262626;--surface:#0F1411;--surface-2:#1C1C1C;--text-primary:#E5E5E5;--text-secondary:#B4BDB8;--text-muted:#8A948F;--white:#141414}
         .adm-dark .adm-side{background:#050807!important}
-        .adm-dark .adm-head{background:rgba(11,15,13,.92)!important;border-color:#242C28!important}
-        .adm-dark [style*="rgb(255, 255, 255)"]{background:#141A17!important;border-color:#242C28!important}
-        .adm-dark [style*="rgb(26, 26, 24)"]{color:#E8ECEA!important}
+        .adm-dark .adm-head{background:rgba(11,15,13,.92)!important;border-color:#262626!important}
+        .adm-dark [style*="rgb(255, 255, 255)"]{background:#141414!important;border-color:#262626!important}
+        .adm-dark [style*="rgb(26, 26, 24)"]{color:#E5E5E5!important}
         .adm-dark [style*="rgb(92, 92, 82)"],.adm-dark [style*="rgb(107, 114, 128)"]{color:#B4BDB8!important}
-        .adm-dark table th{background:#1A211E!important}
-        .adm-dark table tr:hover td{background:#1A211E}
-        .adm-dark table td,.adm-dark table tr{background:transparent!important;border-color:#242C28!important}
-        .adm-dark .input{background:#0F1411;color:#E8ECEA;border-color:#242C28}
-        .adm-dark .btn-ghost{color:#E8ECEA;border-color:#242C28;background:transparent}
-        .adm-dark circle[fill="#fff"]{fill:#141A17}
+        .adm-dark table th{background:#1C1C1C!important}
+        .adm-dark table tr:hover td{background:#1C1C1C}
+        .adm-dark table td,.adm-dark table tr{background:transparent!important;border-color:#262626!important}
+        .adm-dark .input{background:#0F1411;color:#E5E5E5;border-color:#262626}
+        .adm-dark .btn-ghost{color:#E5E5E5;border-color:#262626;background:transparent}
+        .adm-dark circle[fill="#fff"]{fill:#141414}
         .adm-nav:hover{background:rgba(255,255,255,.06)!important;color:#fff!important}
       `}</style>
 
       {/* SIDEBAR */}
-      <aside className="adm-side" style={{width:220,background:"#0A0E0C",flexShrink:0,display:"flex",flexDirection:"column",position:"sticky",top:0,height:"100vh",overflowY:"auto"}}>
+      <aside className="adm-side" style={{width:220,background:"#0A0A0A",flexShrink:0,display:"flex",flexDirection:"column",position:"sticky",top:0,height:"100vh",overflowY:"auto"}}>
         <div style={{padding:"20px 16px 14px",borderBottom:"1px solid rgba(255,255,255,0.08)"}}>
           <div style={{display:"flex",alignItems:"center",gap:8}}>
             <Shield size={20} color="#34D399"/>
             <div>
-              <div style={{color:"#fff",fontWeight:700,fontSize:14}}>EventHotline</div>
+              <div style={{color:"#fff",fontWeight:700,fontSize:14}}>Event Pro International</div>
               <div style={{color:"rgba(255,255,255,0.4)",fontSize:11}}>Administrateur du panel</div>
             </div>
           </div>
@@ -295,7 +295,7 @@ export default function AdminPage(){
               <button className="adm-nav" onClick={()=>{setTab(t.id);setSearch("");setFilterStatus("");}} style={{width:"100%",display:"flex",alignItems:"center",gap:10,padding:"9px 12px",borderRadius:8,border:"none",borderLeft:`3px solid ${tab===t.id?"#34D399":"transparent"}`,cursor:"pointer",marginBottom:2,textAlign:"left",background:tab===t.id?"rgba(255,255,255,0.09)":"transparent",color:tab===t.id?"#fff":"rgba(255,255,255,0.6)",fontWeight:tab===t.id?600:400,fontSize:13,transition:"all 0.15s"}}>
                 <span style={{color:tab===t.id?"#34D399":"rgba(255,255,255,0.4)"}}>{t.icon}</span>
                 {t.label}
-                {t.badge&&<span style={{marginLeft:"auto",background:"#34D399",color:"#0A0E0C",borderRadius:10,minWidth:18,height:18,fontSize:10,fontWeight:800,display:"flex",alignItems:"center",justifyContent:"center",padding:"0 5px"}}>{t.badge}</span>}
+                {t.badge&&<span style={{marginLeft:"auto",background:"#34D399",color:"#0A0A0A",borderRadius:10,minWidth:18,height:18,fontSize:10,fontWeight:800,display:"flex",alignItems:"center",justifyContent:"center",padding:"0 5px"}}>{t.badge}</span>}
               </button>
             </React.Fragment>);
           })}
@@ -311,16 +311,16 @@ export default function AdminPage(){
       {/* MAIN */}
       <main style={{flex:1,overflow:"auto",minWidth:0}}>
         <header className="adm-head" style={{position:"sticky",top:0,zIndex:20,background:"rgba(255,255,255,.92)",backdropFilter:"blur(8px)",borderBottom:"1px solid #E4E8E6",padding:"12px 24px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
-          <div style={{fontSize:13,color:"#6B7280"}}>Administration <span style={{margin:"0 6px"}}>/</span> <b style={{color:"#0A0E0C"}}>{TITLES[tab]}</b></div>
+          <div style={{fontSize:13,color:"#6B7280"}}>Administration <span style={{margin:"0 6px"}}>/</span> <b style={{color:"#0A0A0A"}}>{TITLES[tab]}</b></div>
           <div style={{display:"flex",alignItems:"center",gap:10}}>
-            <div role="group" aria-label="Thème" style={{display:"flex",gap:4,padding:3,border:"1px solid #E4E8E6",borderRadius:20,background:"#F4F6F5"}}>
-              {[["light","Clair","#FFFFFF"],["green","Vert","#1B6B4A"],["dark","Sombre","#0A0E0C"]].map(([k,l,c])=>(
-                <button key={k} type="button" title={`Thème ${l.toLowerCase()}`} aria-pressed={theme===k} onClick={()=>setTheme(k)} style={{display:"flex",alignItems:"center",gap:6,padding:"4px 10px",borderRadius:16,border:"none",cursor:"pointer",fontSize:12,fontWeight:600,background:theme===k?"#0A0E0C":"transparent",color:theme===k?"#fff":"#6B7280"}}>
+            <div role="group" aria-label="Thème" style={{display:"flex",gap:4,padding:3,border:"1px solid #E4E8E6",borderRadius:20,background:"#F5F5F5"}}>
+              {[["light","Clair","#FFFFFF"],["green","Vert","#111111"],["dark","Sombre","#0A0A0A"]].map(([k,l,c])=>(
+                <button key={k} type="button" title={`Thème ${l.toLowerCase()}`} aria-pressed={theme===k} onClick={()=>setTheme(k)} style={{display:"flex",alignItems:"center",gap:6,padding:"4px 10px",borderRadius:16,border:"none",cursor:"pointer",fontSize:12,fontWeight:600,background:theme===k?"#0A0A0A":"transparent",color:theme===k?"#fff":"#6B7280"}}>
                   <span style={{width:12,height:12,borderRadius:"50%",background:c,border:"1.5px solid #9CA3AF",display:"inline-block"}}/>{l}
                 </button>))}
             </div>
             <Link to="/" target="_blank" className="btn btn-ghost btn-sm">Voir le site</Link>
-            <div title={user?.email} style={{width:32,height:32,borderRadius:"50%",background:"#0A0E0C",color:"#34D399",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:13}}>{(user?.first_name||user?.username||"A").charAt(0).toUpperCase()}</div>
+            <div title={user?.email} style={{width:32,height:32,borderRadius:"50%",background:"#0A0A0A",color:"#34D399",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:13}}>{(user?.first_name||user?.username||"A").charAt(0).toUpperCase()}</div>
           </div>
         </header>
         <div style={{padding:24}}>
@@ -333,11 +333,11 @@ export default function AdminPage(){
               <button className="btn btn-ghost btn-sm" onClick={loadAll}><RefreshCw size={13}/> Actualiser</button>
             </div>
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(190px,1fr))",gap:14,marginBottom:22}}>
-              <StatCard icon={<Users size={18}/>}        value={fmt(stats.users.total)}                label="Utilisateurs"          sub={`+${stats.users.new_week} cette semaine`}     color="#0A0E0C" trend={stats.users.growth} sparkData={sparkUsers}/>
-              <StatCard icon={<Building2 size={18}/>}    value={stats.venues.active}                   label="Lieux actifs"           sub={`${stats.venues.pending} en attente`}          color="#1B6B4A" sparkData={sparkRes}/>
+              <StatCard icon={<Users size={18}/>}        value={fmt(stats.users.total)}                label="Utilisateurs"          sub={`+${stats.users.new_week} cette semaine`}     color="#0A0A0A" trend={stats.users.growth} sparkData={sparkUsers}/>
+              <StatCard icon={<Building2 size={18}/>}    value={stats.venues.active}                   label="Lieux actifs"           sub={`${stats.venues.pending} en attente`}          color="#111111" sparkData={sparkRes}/>
               <StatCard icon={<Crown size={18}/>}        value={stats.subscriptions.pro_active}         label="Abonnés Pro"            sub={`MRR: ${fmt(stats.subscriptions.mrr)} FCFA`}  color="#34D399" sparkData={sparkSubs}/>
-              <StatCard icon={<DollarSign size={18}/>}   value={`${fmt(stats.reservations.revenue)} F`} label="CA Réservations"        sub={`${stats.reservations.confirmed} confirmées`}  color="#1B6B4A" sparkData={sparkRev}/>
-              <StatCard icon={<CreditCard size={18}/>}   value={stats.subscriptions.pending_payments}   label="Paiements à valider"    sub="Cliquez pour traiter"                          color="#1B6B4A"/>
+              <StatCard icon={<DollarSign size={18}/>}   value={`${fmt(stats.reservations.revenue)} F`} label="CA Réservations"        sub={`${stats.reservations.confirmed} confirmées`}  color="#111111" sparkData={sparkRev}/>
+              <StatCard icon={<CreditCard size={18}/>}   value={stats.subscriptions.pending_payments}   label="Paiements à valider"    sub="Cliquez pour traiter"                          color="#111111"/>
               <StatCard icon={<MessageSquare size={18}/>} value={stats.messaging.conversations}         label="Conversations"          sub={`${stats.messaging.new_week} msgs/semaine`}    color="#4B5563"/>
             </div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,marginBottom:16}}>
@@ -373,7 +373,7 @@ export default function AdminPage(){
                     <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 10px",background:"var(--surface)",borderRadius:8}}>
                       <span style={{width:22,height:22,borderRadius:"50%",background:i<3?"#34D399":"#E5E7EB",color:i<3?"#fff":"#6B7280",fontSize:11,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{i+1}</span>
                       <div style={{flex:1,minWidth:0}}><div style={{fontSize:12,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{v.name}</div><div style={{fontSize:10,color:"#9CA3AF"}}>{v.district||v.city}</div></div>
-                      <span style={{fontSize:12,fontWeight:700,color:"#1B6B4A",flexShrink:0}}>👁 {fmt(v.views_count)}</span>
+                      <span style={{fontSize:12,fontWeight:700,color:"#111111",flexShrink:0}}>👁 {fmt(v.views_count)}</span>
                     </div>
                   ))}
                 </div>
@@ -396,20 +396,20 @@ export default function AdminPage(){
                     <LineChart data={charts.mrr_by_month} labelKey="label" series={[{key:"mrr",label:"MRR (FCFA)",color:"#34D399"}]} height={180}/>
                   </ChartCard>
                   <ChartCard title="👑 Abonnés Pro actifs" subtitle="Évolution 12 mois">
-                    <LineChart data={charts.mrr_by_month} labelKey="label" series={[{key:"subscribers",label:"Abonnés Pro",color:"#1B6B4A"}]} height={180}/>
+                    <LineChart data={charts.mrr_by_month} labelKey="label" series={[{key:"subscribers",label:"Abonnés Pro",color:"#111111"}]} height={180}/>
                   </ChartCard>
                 </div>
                 <div style={{marginBottom:16}}>
                   <ChartCard title="👥 Inscriptions par mois" subtitle="Clients vs Gestionnaires sur 12 mois">
-                    <LineChart data={charts.users_by_month} labelKey="month" series={[{key:"total",label:"Total",color:"#0A0E0C"},{key:"clients",label:"Clients",color:"#1B6B4A"},{key:"managers",label:"Gestionnaires",color:"#34D399"}]} height={200}/>
+                    <LineChart data={charts.users_by_month} labelKey="month" series={[{key:"total",label:"Total",color:"#0A0A0A"},{key:"clients",label:"Clients",color:"#111111"},{key:"managers",label:"Gestionnaires",color:"#34D399"}]} height={200}/>
                   </ChartCard>
                 </div>
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,marginBottom:16}}>
                   <ChartCard title="📅 Réservations par mois" subtitle="Total vs Confirmées">
-                    <BarChart data={charts.res_by_month} labelKey="month" valueKey="total" secondKey="confirmed" color="#1B6B4A" secondColor="#1B6B4A" height={160}/>
+                    <BarChart data={charts.res_by_month} labelKey="month" valueKey="total" secondKey="confirmed" color="#111111" secondColor="#111111" height={160}/>
                     <div style={{display:"flex",gap:14,marginTop:8}}>
-                      <div style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"#6B7280"}}><div style={{width:10,height:10,borderRadius:2,background:"#1B6B4A"}}/> Total</div>
-                      <div style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"#6B7280"}}><div style={{width:10,height:10,borderRadius:2,background:"#1B6B4A"}}/> Confirmées</div>
+                      <div style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"#6B7280"}}><div style={{width:10,height:10,borderRadius:2,background:"#111111"}}/> Total</div>
+                      <div style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"#6B7280"}}><div style={{width:10,height:10,borderRadius:2,background:"#111111"}}/> Confirmées</div>
                     </div>
                   </ChartCard>
                   <ChartCard title="💰 Revenus paiements confirmés" subtitle="FCFA par mois">
@@ -444,7 +444,7 @@ export default function AdminPage(){
             </div>
             <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
               {["","pending","confirmed","rejected"].map(s=>(
-                <button key={s} onClick={()=>setFilterStatus(s)} style={{padding:"6px 14px",borderRadius:20,fontSize:13,cursor:"pointer",border:`1.5px solid ${filterStatus===s?"var(--brand-green)":"var(--border)"}`,background:filterStatus===s?"#E8F5EE":"#fff",color:filterStatus===s?"var(--brand-green)":"var(--text-secondary)",fontWeight:filterStatus===s?600:400}}>
+                <button key={s} onClick={()=>setFilterStatus(s)} style={{padding:"6px 14px",borderRadius:20,fontSize:13,cursor:"pointer",border:`1.5px solid ${filterStatus===s?"var(--brand-green)":"var(--border)"}`,background:filterStatus===s?"#F2F2F2":"#fff",color:filterStatus===s?"var(--brand-green)":"var(--text-secondary)",fontWeight:filterStatus===s?600:400}}>
                   {s===""?"Tous":STATUS_PAY[s]?.label}
                   {s==="pending"&&pendingPay.length>0&&<span style={{marginLeft:5,background:"#dc2626",color:"#fff",borderRadius:"50%",width:15,height:15,fontSize:9,display:"inline-flex",alignItems:"center",justifyContent:"center"}}>{pendingPay.length}</span>}
                 </button>
@@ -460,7 +460,7 @@ export default function AdminPage(){
                     <tr key={p.id} style={{borderBottom:"1px solid var(--border)",background:i%2===0?"#fff":"var(--surface)"}}>
                       <td style={{padding:"11px 14px"}}><div style={{fontSize:13,fontWeight:600}}>{p.user}</div><div style={{fontSize:11,color:"#9CA3AF"}}>{p.user_email}</div>{p.sender_phone&&<div style={{fontSize:11,color:"#9CA3AF"}}>📞 {p.sender_phone}</div>}</td>
                       <td style={{padding:"11px 14px",fontSize:15}}>{OP_LOGOS[p.method]||"💳"} <span style={{fontSize:12,color:"#6B7280"}}>{p.method_label}</span></td>
-                      <td style={{padding:"11px 14px",fontWeight:700,color:"#1B6B4A",fontSize:13,whiteSpace:"nowrap"}}>{fmt(p.amount)} FCFA</td>
+                      <td style={{padding:"11px 14px",fontWeight:700,color:"#111111",fontSize:13,whiteSpace:"nowrap"}}>{fmt(p.amount)} FCFA</td>
                       <td style={{padding:"11px 14px",fontSize:13}}>{p.months} mois</td>
                       <td style={{padding:"11px 14px"}}><code style={{fontSize:11,background:"var(--surface-2)",padding:"2px 6px",borderRadius:4}}>{p.transaction_id||"—"}</code></td>
                       <td style={{padding:"11px 14px",fontSize:11,color:"#9CA3AF",whiteSpace:"nowrap"}}>{fmtDt(p.created_at)}</td>
@@ -468,7 +468,7 @@ export default function AdminPage(){
                       <td style={{padding:"11px 14px"}}>
                         {p.status==="pending"&&<div style={{display:"flex",gap:5}}><button className="btn btn-primary btn-sm" onClick={()=>confirmPayment(p.id)} style={{fontSize:11,padding:"4px 9px",whiteSpace:"nowrap"}}>✅ Confirmer</button><button className="btn btn-sm" onClick={()=>setRejectModal(p.id)} style={{fontSize:11,padding:"4px 9px",background:"#FEF2F2",color:"#dc2626",border:"1px solid #fca5a5"}}>✕</button></div>}
                         <button className="btn btn-sm" title="Supprimer" onClick={async()=>{if(confirmDo("Supprimer ce paiement ?")&&await act(()=>apiClient.delete(`/admin-panel/payments/${p.id}/`),"Paiement supprimé")){reload("payments");reload("stats");}}} style={{fontSize:11,padding:"3px 7px",marginTop:4,background:"#FEF2F2",color:"#dc2626",border:"1px solid #fca5a5"}}><Trash2 size={10}/></button>
-                        {p.screenshot&&<a href={p.screenshot} target="_blank" rel="noreferrer" style={{fontSize:11,color:"#1B6B4A",display:"flex",alignItems:"center",gap:3,marginTop:4}}><Eye size={10}/> Capture</a>}
+                        {p.screenshot&&<a href={p.screenshot} target="_blank" rel="noreferrer" style={{fontSize:11,color:"#111111",display:"flex",alignItems:"center",gap:3,marginTop:4}}><Eye size={10}/> Capture</a>}
                         {p.status!=="pending"&&!p.screenshot&&<span style={{color:"#9CA3AF",fontSize:12}}>—</span>}
                       </td>
                     </tr>
@@ -489,7 +489,7 @@ export default function AdminPage(){
             </div>
             <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
               <div style={{position:"relative",flex:"1 1 200px"}}><Search size={13} style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",color:"#9CA3AF"}}/><input className="input" style={{paddingLeft:30,height:36,fontSize:13}} placeholder="Chercher…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
-              {["","active","pending","inactive"].map(s=><button key={s} onClick={()=>setFilterStatus(s)} style={{padding:"6px 14px",borderRadius:20,fontSize:13,cursor:"pointer",border:`1.5px solid ${filterStatus===s?"var(--brand-green)":"var(--border)"}`,background:filterStatus===s?"#E8F5EE":"#fff",color:filterStatus===s?"var(--brand-green)":"var(--text-secondary)",fontWeight:filterStatus===s?600:400}}>{s===""?"Tous":STATUS_VENUE[s]?.label}{s==="pending"&&pendingVen.length>0&&<span style={{marginLeft:5,background:"#1B6B4A",color:"#fff",borderRadius:"50%",width:15,height:15,fontSize:9,display:"inline-flex",alignItems:"center",justifyContent:"center"}}>{pendingVen.length}</span>}</button>)}
+              {["","active","pending","inactive"].map(s=><button key={s} onClick={()=>setFilterStatus(s)} style={{padding:"6px 14px",borderRadius:20,fontSize:13,cursor:"pointer",border:`1.5px solid ${filterStatus===s?"var(--brand-green)":"var(--border)"}`,background:filterStatus===s?"#F2F2F2":"#fff",color:filterStatus===s?"var(--brand-green)":"var(--text-secondary)",fontWeight:filterStatus===s?600:400}}>{s===""?"Tous":STATUS_VENUE[s]?.label}{s==="pending"&&pendingVen.length>0&&<span style={{marginLeft:5,background:"#111111",color:"#fff",borderRadius:"50%",width:15,height:15,fontSize:9,display:"inline-flex",alignItems:"center",justifyContent:"center"}}>{pendingVen.length}</span>}</button>)}
             </div>
             <div style={{background:"#fff",borderRadius:16,border:"1px solid var(--border)",overflow:"hidden"}}>
               <table style={{width:"100%",borderCollapse:"collapse"}}>
@@ -509,7 +509,7 @@ export default function AdminPage(){
                       <td style={{padding:"11px 14px"}}>
                         <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
                           {v.status==="pending"&&<button className="btn btn-primary btn-sm" onClick={()=>approveVenue(v.id)} style={{fontSize:11,padding:"4px 9px",whiteSpace:"nowrap"}}>✅ Approuver</button>}
-                          <button className="btn btn-sm" onClick={()=>toggleVenueStatus(v.id,v.status)} style={{fontSize:11,padding:"4px 9px",whiteSpace:"nowrap",background:v.status==="active"?"#FEF2F2":"#E8F5EE",color:v.status==="active"?"#dc2626":"#1B6B4A",border:`1px solid ${v.status==="active"?"#fca5a5":"#86efac"}`}}>{v.status==="active"?"⏸":"▶"}</button>
+                          <button className="btn btn-sm" onClick={()=>toggleVenueStatus(v.id,v.status)} style={{fontSize:11,padding:"4px 9px",whiteSpace:"nowrap",background:v.status==="active"?"#FEF2F2":"#F2F2F2",color:v.status==="active"?"#dc2626":"#111111",border:`1px solid ${v.status==="active"?"#fca5a5":"#86efac"}`}}>{v.status==="active"?"⏸":"▶"}</button>
                           <Link to={`/lieux/${v.slug}`} target="_blank" className="btn btn-ghost btn-sm" style={{fontSize:11,padding:"4px 8px"}}><Eye size={11}/></Link>
                         </div>
                       </td>
@@ -533,7 +533,7 @@ export default function AdminPage(){
               <button className="btn btn-ghost btn-sm" onClick={()=>reload("reservations")}><RefreshCw size={13}/></button>
             </div>
             <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
-              {["","pending","confirmed","cancelled","completed"].map(s=><button key={s} onClick={()=>setFilterStatus(s)} style={{padding:"6px 14px",borderRadius:20,fontSize:13,cursor:"pointer",border:`1.5px solid ${filterStatus===s?"var(--brand-green)":"var(--border)"}`,background:filterStatus===s?"#E8F5EE":"#fff",color:filterStatus===s?"var(--brand-green)":"var(--text-secondary)",fontWeight:filterStatus===s?600:400}}>{s===""?"Toutes":STATUS_RES[s]?.label}</button>)}
+              {["","pending","confirmed","cancelled","completed"].map(s=><button key={s} onClick={()=>setFilterStatus(s)} style={{padding:"6px 14px",borderRadius:20,fontSize:13,cursor:"pointer",border:`1.5px solid ${filterStatus===s?"var(--brand-green)":"var(--border)"}`,background:filterStatus===s?"#F2F2F2":"#fff",color:filterStatus===s?"var(--brand-green)":"var(--text-secondary)",fontWeight:filterStatus===s?600:400}}>{s===""?"Toutes":STATUS_RES[s]?.label}</button>)}
             </div>
             <div style={{background:"#fff",borderRadius:16,border:"1px solid var(--border)",overflow:"hidden"}}>
               <table style={{width:"100%",borderCollapse:"collapse"}}>
@@ -543,11 +543,11 @@ export default function AdminPage(){
                 <tbody>
                   {filteredRes.map((r,i)=>(
                     <tr key={r.id} style={{borderBottom:"1px solid var(--border)",background:i%2===0?"#fff":"var(--surface)"}}>
-                      <td style={{padding:"11px 14px"}}><Link to={`/lieux/${r.venue_slug}`} target="_blank" style={{fontSize:13,fontWeight:600,color:"#1B6B4A",textDecoration:"none",display:"flex",alignItems:"center",gap:3}}>{r.venue} <ArrowUpRight size={10}/></Link></td>
+                      <td style={{padding:"11px 14px"}}><Link to={`/lieux/${r.venue_slug}`} target="_blank" style={{fontSize:13,fontWeight:600,color:"#111111",textDecoration:"none",display:"flex",alignItems:"center",gap:3}}>{r.venue} <ArrowUpRight size={10}/></Link></td>
                       <td style={{padding:"11px 14px"}}><div style={{fontSize:13,fontWeight:600}}>{r.client}</div><div style={{fontSize:11,color:"#9CA3AF"}}>{r.client_email}</div></td>
                       <td style={{padding:"11px 14px",fontSize:13,whiteSpace:"nowrap"}}>{fmtDt(r.event_date)}</td>
                       <td style={{padding:"11px 14px",fontSize:13}}>{r.guests_count} pers.</td>
-                      <td style={{padding:"11px 14px",fontWeight:700,color:"#1B6B4A",fontSize:13,whiteSpace:"nowrap"}}>{fmt(r.total_price)} FCFA</td>
+                      <td style={{padding:"11px 14px",fontWeight:700,color:"#111111",fontSize:13,whiteSpace:"nowrap"}}>{fmt(r.total_price)} FCFA</td>
                       <td style={{padding:"11px 14px",fontSize:11,color:"#9CA3AF",whiteSpace:"nowrap"}}>{fmtDt(r.created_at)}</td>
                       <td style={{padding:"11px 14px"}}><Badge status={r.status} map={STATUS_RES}/></td>
                       <td style={{padding:"11px 14px",display:"flex",gap:6}}>

@@ -1,14 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
-  --brand-green: #1B6B4A;
+  --brand-green: #111111;
   --brand-green-light: #2A8A60;
-  --brand-green-dark: #0F4A32;
+  --brand-green-dark: #000000;
   --brand-gold: #C9A84C;
   --brand-gold-light: #E8C96D;
   --surface: #FAFAF8;
   --surface-2: #F2F0EB;
-  --surface-3: #E8E5DC;
+  --surface-3: #E5E5E5;
   --text-primary: #1A1A18;
   --text-secondary: #5C5C52;
   --text-muted: #8C8C80;
@@ -98,7 +98,7 @@ img { max-width: 100%; display: block; }
   display: inline-flex; align-items: center; gap: 4px;
   padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
 }
-.badge-green { background: #E8F5EE; color: var(--brand-green); }
+.badge-green { background: #F2F2F2; color: var(--brand-green); }
 .badge-gold { background: #FFF8E7; color: #A07020; }
 .badge-gray { background: var(--surface-2); color: var(--text-muted); }
 

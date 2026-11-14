@@ -152,7 +152,7 @@ export default function DashboardPage() {
                       <Calendar size={12} style={{ verticalAlign: -1 }} /> {fmtDate(r.event_date)} · {r.guests_count} invités · {r.event_type}
                     </div>
                     {isManager && r.client_detail && <div className="ph-muted" style={{ fontSize: 13 }}>{r.client_detail.first_name} {r.client_detail.last_name} {r.client_detail.phone ? `· ${r.client_detail.phone}` : ''}</div>}
-                    {r.message && <div style={{ fontSize: 13, marginTop: 4, color: '#3b4a42' }}>« {r.message} »</div>}
+                    {r.message && <div style={{ fontSize: 13, marginTop: 4, color: '#404040' }}>« {r.message} »</div>}
                   </div>
                   <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end' }}>
                     <Pill status={r.status} />

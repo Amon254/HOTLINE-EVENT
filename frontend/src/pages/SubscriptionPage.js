@@ -19,9 +19,9 @@ function OpLogo({ o, size = 36 }) {
   const [i, setI] = useState(0);
   if (!o) return null;
   const list = LOGO_PATHS(o.file);
-  const box = { width: size + 8, height: size + 8, borderRadius: 12, background: '#fff', border: '1px solid #E6DFCC', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' };
+  const box = { width: size + 8, height: size + 8, borderRadius: 12, background: '#fff', border: '1px solid #E5E5E5', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' };
   if (i >= list.length) {
-    return <span aria-hidden="true" style={{ ...box, background: '#E6DFCC', fontWeight: 800, color: '#10261C', fontSize: size * 0.45 }}>{o.init}</span>;
+    return <span aria-hidden="true" style={{ ...box, background: '#E5E5E5', fontWeight: 800, color: '#111111', fontSize: size * 0.45 }}>{o.init}</span>;
   }
   return (
     <span style={box}>
@@ -130,7 +130,7 @@ export default function SubscriptionPage() {
     <div className="ph-page">
       <section className="ph-sub-hero">
         <div className="ph-wrap">
-          <span className="ph-pill ph-pill--gold" style={{ marginBottom: 14 }}><Crown size={12} /> EventHotline Pro</span>
+          <span className="ph-pill ph-pill--gold" style={{ marginBottom: 14 }}><Crown size={12} /> Event Pro</span>
           <h1 className="ph-serif" style={{ fontSize: 'clamp(1.8rem, 7vw, 3rem)', margin: '10px 0', lineHeight: 1.1 }}>Gérez vos espaces <em style={{ color: '#C9A84C' }}>en professionnel</em></h1>
           <p style={{ color: 'rgba(255,255,255,.82)', maxWidth: 520, margin: '0 auto', lineHeight: 1.6 }}>
             Un abonnement simple, payable par mobile money, pour développer la visibilité de vos lieux en Côte d'Ivoire.
@@ -145,7 +145,7 @@ export default function SubscriptionPage() {
             <div className="ph-serif" style={{ fontSize: 34, fontWeight: 700 }}>0 <small style={{ fontSize: 14 }}>FCFA</small></div>
             <ul>{FEATURES.map(([, free], i) => (
               <li key={i} style={{ color: free ? 'var(--ph-ink)' : 'var(--ph-muted)' }}>
-                {free ? <Check size={16} color="#1B6B4A" /> : <X size={16} />}{free || 'Non inclus'}
+                {free ? <Check size={16} color="#111111" /> : <X size={16} />}{free || 'Non inclus'}
               </li>
             ))}</ul>
             <div className="ph-pill ph-pill--grey">{isPro ? 'Plan précédent' : 'Votre plan actuel'}</div>
@@ -262,7 +262,7 @@ export default function SubscriptionPage() {
 
           {step === 3 && (
             <div className="ph-card" style={{ padding: 32, textAlign: 'center' }}>
-              <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#EAF5EF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Clock size={30} color="#1B6B4A" /></div>
+              <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#F2F2F2', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Clock size={30} color="#111111" /></div>
               <h3 className="ph-serif" style={{ fontSize: 24, margin: '14px 0 8px' }}>Paiement bien reçu</h3>
               <p className="ph-muted" style={{ lineHeight: 1.7, margin: '0 auto 18px', maxWidth: 420 }}>Notre équipe vérifie votre paiement et active votre abonnement sous 24 heures ouvrables. Suivez son statut dans l'historique.</p>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>

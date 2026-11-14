@@ -201,7 +201,7 @@ export default function MessagesPage() {
                   onClick={() => setActiveConv(conv)}
                   style={{
                     width: '100%', padding: '12px 16px', textAlign: 'left',
-                    background: isActive ? '#E8F5EE' : '#fff',
+                    background: isActive ? '#F2F2F2' : '#fff',
                     border: 'none', borderBottom: '1px solid var(--border)',
                     borderLeft: `4px solid ${isActive ? 'var(--brand-green)' : 'transparent'}`,
                     cursor: 'pointer', transition: 'background 0.12s',

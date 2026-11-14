@@ -25,7 +25,7 @@ function App() {
           position="top-right"
           toastOptions={{
             style: { fontFamily: 'Inter, sans-serif', fontSize: 14 },
-            success: { iconTheme: { primary: '#1B6B4A', secondary: '#fff' } },
+            success: { iconTheme: { primary: '#111111', secondary: '#fff' } },
           }}
         />
         <Routes>

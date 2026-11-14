@@ -124,7 +124,7 @@ export default function HomePage() {
             <div className="ph-grid">{shown.map((v) => <VenueCard key={v.id} v={v} />)}</div>
           )}
           {total !== null && total > 0 && (
-            <p className="ph-muted" style={{ textAlign: 'center', marginTop: 20, fontSize: 14 }}>{total} lieu{total > 1 ? 'x' : ''} référencé{total > 1 ? 's' : ''} sur EventHotline</p>
+            <p className="ph-muted" style={{ textAlign: 'center', marginTop: 20, fontSize: 14 }}>{total} lieu{total > 1 ? 'x' : ''} référencé{total > 1 ? 's' : ''} sur Event Pro International</p>
           )}
         </div>
       </section>
@@ -134,9 +134,9 @@ export default function HomePage() {
           <span className="ph-eyebrow">Simple et direct</span>
           <h2 className="ph-h2" style={{ marginBottom: 22 }}>Trois étapes, zéro intermédiaire</h2>
           <div className="ph-steps">
-            <div className="ph-card ph-step"><Search size={20} color="#1B6B4A" /><h3 style={{ margin: '8px 0 4px' }}>Explorez</h3><p className="ph-muted" style={{ margin: 0, fontSize: 14 }}>Filtrez par ville, capacité, budget et équipements, ou parcourez la carte.</p></div>
-            <div className="ph-card ph-step"><MessageSquare size={20} color="#1B6B4A" /><h3 style={{ margin: '8px 0 4px' }}>Échangez</h3><p className="ph-muted" style={{ margin: 0, fontSize: 14 }}>Posez vos questions au gestionnaire via la messagerie intégrée.</p></div>
-            <div className="ph-card ph-step"><CalendarCheck size={20} color="#1B6B4A" /><h3 style={{ margin: '8px 0 4px' }}>Réservez</h3><p className="ph-muted" style={{ margin: 0, fontSize: 14 }}>Envoyez votre demande de date et suivez la réponse en ligne.</p></div>
+            <div className="ph-card ph-step"><Search size={20} color="#111111" /><h3 style={{ margin: '8px 0 4px' }}>Explorez</h3><p className="ph-muted" style={{ margin: 0, fontSize: 14 }}>Filtrez par ville, capacité, budget et équipements, ou parcourez la carte.</p></div>
+            <div className="ph-card ph-step"><MessageSquare size={20} color="#111111" /><h3 style={{ margin: '8px 0 4px' }}>Échangez</h3><p className="ph-muted" style={{ margin: 0, fontSize: 14 }}>Posez vos questions au gestionnaire via la messagerie intégrée.</p></div>
+            <div className="ph-card ph-step"><CalendarCheck size={20} color="#111111" /><h3 style={{ margin: '8px 0 4px' }}>Réservez</h3><p className="ph-muted" style={{ margin: 0, fontSize: 14 }}>Envoyez votre demande de date et suivez la réponse en ligne.</p></div>
           </div>
         </div>
       </section>

@@ -105,7 +105,7 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthLayout title="Créer un compte" subtitle="Rejoignez la communauté EventHotline"
+    <AuthLayout title="Créer un compte" subtitle="Rejoignez la communauté Event Pro International"
       switchText="Déjà un compte ?" switchLink="/connexion" switchLabel="Se connecter">
       <form onSubmit={handleSubmit}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
@@ -145,7 +145,7 @@ export function RegisterPage() {
               <button key={value} type="button" onClick={() => upd('role', value)} style={{
                 flex: 1, padding: '10px 16px', borderRadius: 'var(--radius-sm)',
                 border: `2px solid ${form.role === value ? 'var(--brand-green)' : 'var(--border)'}`,
-                background: form.role === value ? '#E8F5EE' : 'var(--white)',
+                background: form.role === value ? '#F2F2F2' : 'var(--white)',
                 color: form.role === value ? 'var(--brand-green)' : 'var(--text-secondary)',
                 fontWeight: form.role === value ? 600 : 400, fontSize: 13, cursor: 'pointer', transition: 'all 0.15s'
               }}>

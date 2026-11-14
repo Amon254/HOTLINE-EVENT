@@ -253,9 +253,9 @@ export function PlansTab() {
 
 /* ───────── Page Utilisateurs (premium) ───────── */
 const ROLE = {
-  admin: { label: 'Admin', bg: '#0A0E0C', color: '#34D399' },
-  manager: { label: 'Gestionnaire', bg: '#E8F5EE', color: '#1B6B4A' },
-  client: { label: 'Client', bg: '#F1F5F3', color: '#5B6661' },
+  admin: { label: 'Admin', bg: '#0A0A0A', color: '#34D399' },
+  manager: { label: 'Gestionnaire', bg: '#F2F2F2', color: '#111111' },
+  client: { label: 'Client', bg: '#F5F5F5', color: '#5F5F5F' },
 };
 const initials = (u) => ((u.first_name?.[0] || '') + (u.last_name?.[0] || '') || u.username?.[0] || '?').toUpperCase();
 const dShort = (d) => (d ? new Date(d).toLocaleDateString('fr-CI', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
@@ -264,7 +264,7 @@ const PER_PAGE = 10;
 
 function Kpi({ label, value, hint, accent }) {
   return (
-    <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 14, padding: '14px 16px', borderTop: `3px solid ${accent || '#1B6B4A'}` }}>
+    <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 14, padding: '14px 16px', borderTop: `3px solid ${accent || '#111111'}` }}>
       <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: .6, textTransform: 'uppercase', color: '#9CA3AF' }}>{label}</div>
       <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.2 }}>{value}</div>
       {hint && <div style={{ fontSize: 11, color: '#9CA3AF' }}>{hint}</div>}
@@ -326,7 +326,7 @@ export function UsersTab({ users, me, onReload, onEdit, onCreate }) {
 
   const chip = (active) => ({
     padding: '6px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap',
-    border: `1.5px solid ${active ? '#0A0E0C' : 'var(--border)'}`, background: active ? '#0A0E0C' : '#fff',
+    border: `1.5px solid ${active ? '#0A0A0A' : 'var(--border)'}`, background: active ? '#0A0A0A' : '#fff',
     color: active ? '#fff' : 'var(--text-secondary)', fontWeight: active ? 600 : 500,
   });
   const sel = { height: 36, fontSize: 13, width: 'auto', minWidth: 130 };
@@ -349,8 +349,8 @@ export function UsersTab({ users, me, onReload, onEdit, onCreate }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 18 }}>
         <Kpi label="Utilisateurs" value={counts.total} hint={`+${newWeek} cette semaine`} />
         <Kpi label="Gestionnaires" value={counts.manager} accent="#34D399" />
-        <Kpi label="Clients" value={counts.client} accent="#0A0E0C" />
-        <Kpi label="Abonnés Pro" value={counts.pro} hint={counts.manager ? `${Math.round((counts.pro / counts.manager) * 100)} % des gestionnaires` : ''} accent="#1B6B4A" />
+        <Kpi label="Clients" value={counts.client} accent="#0A0A0A" />
+        <Kpi label="Abonnés Pro" value={counts.pro} hint={counts.manager ? `${Math.round((counts.pro / counts.manager) * 100)} % des gestionnaires` : ''} accent="#111111" />
         <Kpi label="Suspendus" value={counts.suspended} accent="#B91C1C" />
       </div>
 
@@ -370,7 +370,7 @@ export function UsersTab({ users, me, onReload, onEdit, onCreate }) {
 
       <div style={{ background: '#fff', borderRadius: 16, border: '1px solid var(--border)', overflow: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead><tr style={{ background: '#F4F6F5' }}>
+          <thead><tr style={{ background: '#F5F5F5' }}>
             {[['Utilisateur', ''], ['Rôle', ''], ['Plan', ''], ['Activité', 'adm-hide-sm'], ['Inscrit', 'adm-hide-sm'], ['État', ''], ['', '']].map(([h, c], i) => <th key={i} className={c} style={S.th}>{h}</th>)}
           </tr></thead>
           <tbody>
@@ -381,7 +381,7 @@ export function UsersTab({ users, me, onReload, onEdit, onCreate }) {
                 <tr key={u.id} style={{ borderTop: '1px solid var(--border)', opacity: u.is_active ? 1 : .55 }}>
                   <td style={S.td}>
                     <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                      <div style={{ width: 40, height: 40, borderRadius: '50%', background: pro ? 'linear-gradient(135deg,#34D399,#1B6B4A)' : '#E8F5EE', color: pro ? '#fff' : '#1B6B4A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 14, flexShrink: 0 }}>{initials(u)}</div>
+                      <div style={{ width: 40, height: 40, borderRadius: '50%', background: pro ? 'linear-gradient(135deg,#34D399,#111111)' : '#F2F2F2', color: pro ? '#fff' : '#111111', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 14, flexShrink: 0 }}>{initials(u)}</div>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontWeight: 700 }}>{`${u.first_name} ${u.last_name}`.trim() || u.username} {u.id === me?.id && <span style={{ fontSize: 10, color: '#9CA3AF' }}>(vous)</span>}</div>
                         <div style={{ fontSize: 12, color: '#9CA3AF' }}>@{u.username} · {u.email || 'pas d\'email'}</div>
@@ -391,16 +391,16 @@ export function UsersTab({ users, me, onReload, onEdit, onCreate }) {
                   </td>
                   <td style={S.td}><span style={{ padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: r.bg, color: r.color }}>{r.label}</span></td>
                   <td style={S.td}>
-                    {pro ? <div><span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 9px', borderRadius: 20, background: '#0A0E0C', color: '#34D399', fontSize: 10, fontWeight: 800 }}><Crown size={9} /> PRO</span>
+                    {pro ? <div><span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 9px', borderRadius: 20, background: '#0A0A0A', color: '#34D399', fontSize: 10, fontWeight: 800 }}><Crown size={9} /> PRO</span>
                       {dl !== null && <div style={{ fontSize: 11, color: dl < 8 ? '#B91C1C' : '#9CA3AF', marginTop: 3 }}>{dl} j restants</div>}</div>
                       : <span style={{ fontSize: 12, color: '#9CA3AF' }}>Gratuit</span>}
                   </td>
                   <td className="adm-hide-sm" style={{ ...S.td, fontSize: 12, color: '#6B7280' }}>{u.venues_count} lieu{u.venues_count > 1 ? 'x' : ''}<br />{u.reservations_count} réservation{u.reservations_count > 1 ? 's' : ''}</td>
                   <td className="adm-hide-sm" style={{ ...S.td, fontSize: 12, color: '#6B7280', whiteSpace: 'nowrap' }}>{dShort(u.date_joined)}</td>
-                  <td style={S.td}><span style={{ fontSize: 12, fontWeight: 700, color: u.is_active ? '#1B6B4A' : '#B91C1C' }}>● {u.is_active ? 'Actif' : 'Suspendu'}</span></td>
+                  <td style={S.td}><span style={{ fontSize: 12, fontWeight: 700, color: u.is_active ? '#111111' : '#B91C1C' }}>● {u.is_active ? 'Actif' : 'Suspendu'}</span></td>
                   <td style={{ ...S.td, whiteSpace: 'nowrap' }}>
                     <button className="btn btn-ghost btn-sm" onClick={() => onEdit(u)}><Edit3 size={11} /> Gérer</button>{' '}
-                    {u.id !== me?.id && <button className="btn btn-sm" style={u.is_active ? dangerBtn : { fontSize: 11, padding: '4px 9px', background: '#E8F5EE', color: '#1B6B4A', border: '1px solid #86efac' }} onClick={() => toggle(u)}>{u.is_active ? 'Suspendre' : 'Réactiver'}</button>}
+                    {u.id !== me?.id && <button className="btn btn-sm" style={u.is_active ? dangerBtn : { fontSize: 11, padding: '4px 9px', background: '#F2F2F2', color: '#111111', border: '1px solid #86efac' }} onClick={() => toggle(u)}>{u.is_active ? 'Suspendre' : 'Réactiver'}</button>}
                   </td>
                 </tr>);
             })}

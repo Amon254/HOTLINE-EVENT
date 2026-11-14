@@ -51,7 +51,7 @@ function LocationMap({ lat, lng, onLocationChange }) {
 
     const makeIcon = (L) => L.divIcon({
       className: '',
-      html: '<div style="background:#1B6B4A;border:3px solid #fff;border-radius:50%;width:20px;height:20px;box-shadow:0 2px 8px rgba(0,0,0,0.35)"></div>',
+      html: '<div style="background:#111111;border:3px solid #fff;border-radius:50%;width:20px;height:20px;box-shadow:0 2px 8px rgba(0,0,0,0.35)"></div>',
       iconSize: [20, 20], iconAnchor: [10, 10],
     });
 
@@ -121,7 +121,7 @@ function LocationMap({ lat, lng, onLocationChange }) {
     if (markerRef.current) {
       markerRef.current.setLatLng([lat, lng]);
     } else {
-      const icon = L.divIcon({ className: '', html: '<div style="background:#1B6B4A;border:3px solid #fff;border-radius:50%;width:20px;height:20px;box-shadow:0 2px 8px rgba(0,0,0,0.35)"></div>', iconSize: [20,20], iconAnchor: [10,10] });
+      const icon = L.divIcon({ className: '', html: '<div style="background:#111111;border:3px solid #fff;border-radius:50%;width:20px;height:20px;box-shadow:0 2px 8px rgba(0,0,0,0.35)"></div>', iconSize: [20,20], iconAnchor: [10,10] });
       markerRef.current = L.marker([lat, lng], { icon, draggable: true }).addTo(mapRef.current);
       markerRef.current.on('dragend', e => { const p = e.target.getLatLng(); onChangeRef.current(+p.lat.toFixed(6), +p.lng.toFixed(6)); });
     }
@@ -129,7 +129,7 @@ function LocationMap({ lat, lng, onLocationChange }) {
   }, [lat, lng]);
 
   return (
-    <div style={{ position: 'relative', borderRadius: 12, border: '1.5px solid var(--border)', overflow: 'hidden', background: '#e8e5dc', height: 300 }}>
+    <div style={{ position: 'relative', borderRadius: 12, border: '1.5px solid var(--border)', overflow: 'hidden', background: '#E5E5E5', height: 300 }}>
       <div ref={wrapperRef} style={{ width: '100%', height: '100%' }} />
       {!ready && (
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: 14 }}>
@@ -520,7 +520,7 @@ export default function AddVenuePage() {
           {STEPS.map((s, i) => (
             <button key={i} onClick={() => setStep(i + 1)} style={{
               flex: 1, minWidth: 128, whiteSpace: 'nowrap', padding: '13px 10px', border: 'none', cursor: 'pointer',
-              background: step === i + 1 ? 'var(--brand-green)' : step > i + 1 ? '#E8F5EE' : 'var(--white)',
+              background: step === i + 1 ? 'var(--brand-green)' : step > i + 1 ? '#F2F2F2' : 'var(--white)',
               color:      step === i + 1 ? '#fff'               : step > i + 1 ? 'var(--brand-green)' : 'var(--text-muted)',
               fontSize: 12, fontWeight: 600,
               borderRight: i < STEPS.length - 1 ? '1px solid var(--border)' : 'none',
@@ -576,7 +576,7 @@ export default function AddVenuePage() {
                       <button key={value} type="button" onClick={() => toggleEventType(value)} style={{
                         padding: '6px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer',
                         border: `1.5px solid ${form.event_types.includes(value) ? 'var(--brand-green)' : 'var(--border)'}`,
-                        background: form.event_types.includes(value) ? '#E8F5EE' : 'var(--white)',
+                        background: form.event_types.includes(value) ? '#F2F2F2' : 'var(--white)',
                         color: form.event_types.includes(value) ? 'var(--brand-green)' : 'var(--text-secondary)',
                         fontWeight: form.event_types.includes(value) ? 600 : 400,
                       }}>{label}</button>
@@ -616,7 +616,7 @@ export default function AddVenuePage() {
                     <label className="form-label" style={{ marginBottom: 0 }}>📍 Position sur la carte *</label>
                     <button type="button" onClick={handleGPS} disabled={gpsLoading} style={{
                       display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px',
-                      background: '#E8F5EE', color: 'var(--brand-green)', border: '1.5px solid var(--brand-green)',
+                      background: '#F2F2F2', color: 'var(--brand-green)', border: '1.5px solid var(--brand-green)',
                       borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer',
                     }}>
                       <Navigation size={12} /> {gpsLoading ? 'Détection…' : 'Ma position GPS'}
@@ -648,7 +648,7 @@ export default function AddVenuePage() {
                   </div>
 
                   {form.latitude && form.longitude && (
-                    <div style={{ marginTop: 8, padding: '7px 12px', background: '#E8F5EE', borderRadius: 8, fontSize: 12, color: 'var(--brand-green)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ marginTop: 8, padding: '7px 12px', background: '#F2F2F2', borderRadius: 8, fontSize: 12, color: 'var(--brand-green)', display: 'flex', alignItems: 'center', gap: 6 }}>
                       <Crosshair size={12} /> Position : {form.latitude}, {form.longitude}
                     </div>
                   )}
@@ -677,7 +677,7 @@ export default function AddVenuePage() {
                     <button key={key} type="button" onClick={() => upd(key, !form[key])} style={{
                       padding: '12px 16px', borderRadius: 'var(--radius-md)', fontSize: 14, cursor: 'pointer',
                       border: `2px solid ${form[key] ? 'var(--brand-green)' : 'var(--border)'}`,
-                      background: form[key] ? '#E8F5EE' : 'var(--white)',
+                      background: form[key] ? '#F2F2F2' : 'var(--white)',
                       color: form[key] ? 'var(--brand-green)' : 'var(--text-secondary)',
                       fontWeight: form[key] ? 600 : 400, textAlign: 'left',
                     }}>{label}</button>

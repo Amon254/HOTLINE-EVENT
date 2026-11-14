@@ -118,7 +118,7 @@ export default function SpacesEditor({ spaces, onChange }) {
 
   return (
     <div>
-      <div style={{ background: '#E8F5EE', border: '1px solid #cfe7da', borderRadius: 12, padding: '12px 14px', fontSize: 13, color: 'var(--brand-green)', marginBottom: 16, lineHeight: 1.55 }}>
+      <div style={{ background: '#F2F2F2', border: '1px solid #D9D9D9', borderRadius: 12, padding: '12px 14px', fontSize: 13, color: 'var(--brand-green)', marginBottom: 16, lineHeight: 1.55 }}>
         Un lieu peut proposer <b>plusieurs espaces</b> (grande salle, jardin, rooftop, salon VIP…). Ajoutez chacun avec son
         <b> prix</b>, ses <b>caractéristiques</b> et ses <b>photos</b> : les clients choisiront l'espace à réserver.
       </div>
@@ -200,7 +200,7 @@ export default function SpacesEditor({ spaces, onChange }) {
                         <button key={key} type="button" aria-pressed={on} onClick={() => toggleAmenity(i, key)} style={{
                           padding: '6px 13px', borderRadius: 20, fontSize: 13, cursor: 'pointer',
                           border: `1.5px solid ${on ? 'var(--brand-green)' : 'var(--border)'}`,
-                          background: on ? '#E8F5EE' : 'var(--white)', color: on ? 'var(--brand-green)' : 'var(--text-secondary)', fontWeight: on ? 600 : 400,
+                          background: on ? '#F2F2F2' : 'var(--white)', color: on ? 'var(--brand-green)' : 'var(--text-secondary)', fontWeight: on ? 600 : 400,
                         }}>{on ? '✓ ' : ''}{label}</button>
                       );
                     })}

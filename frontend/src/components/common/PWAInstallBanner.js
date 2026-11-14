@@ -110,7 +110,7 @@ export default function PWAInstallBanner() {
               ].map(({ step, icon, text }) => (
                 <div key={step} style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
                   <div style={{
-                    width: 36, height: 36, borderRadius: '50%', background: '#E8F5EE',
+                    width: 36, height: 36, borderRadius: '50%', background: '#F2F2F2',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: 18, flexShrink: 0,
                   }}>{icon}</div>

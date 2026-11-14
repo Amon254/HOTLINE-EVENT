@@ -35,7 +35,7 @@ function VenueMap({ lat, lng, name }) {
       }).addTo(map);
       const icon = L.divIcon({
         className: '',
-        html: `<div style="background:#1B6B4A;border:3px solid #fff;border-radius:50%;width:20px;height:20px;box-shadow:0 2px 8px rgba(0,0,0,0.35)"></div>`,
+        html: `<div style="background:#111111;border:3px solid #fff;border-radius:50%;width:20px;height:20px;box-shadow:0 2px 8px rgba(0,0,0,0.35)"></div>`,
         iconSize: [20, 20], iconAnchor: [10, 10],
       });
       L.marker([lat, lng], { icon }).addTo(map)
@@ -73,7 +73,7 @@ function VenueMap({ lat, lng, name }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div style={{ position: 'relative', height: 240, width: '100%', borderRadius: 18, border: "1px solid var(--ph-line)", overflow: 'hidden', background: '#e8e5dc' }}>
+    <div style={{ position: 'relative', height: 240, width: '100%', borderRadius: 18, border: "1px solid var(--ph-line)", overflow: 'hidden', background: '#E5E5E5' }}>
       {/* React only renders this empty wrapper shell */}
       <div ref={wrapperRef} style={{ width: '100%', height: '100%' }} />
       {!ready && (
@@ -125,7 +125,7 @@ function SpaceCard({ sp, venueName, onReserve, single }) {
           <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><Users size={13} />{sp.capacity_min}–{sp.capacity_max} pers.</span>
           {sp.area_m2 ? <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><Ruler size={13} />{sp.area_m2} m²</span> : null}
         </div>
-        {sp.description && <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.6, color: '#3b4a42', whiteSpace: 'pre-line' }}>{sp.description}</p>}
+        {sp.description && <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.6, color: '#404040', whiteSpace: 'pre-line' }}>{sp.description}</p>}
         {amenLabels.length > 0 && (
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
             {amenLabels.map((a) => <span key={a.key} className="ph-pill ph-pill--green" style={{ fontWeight: 600 }}>✓ {a.label}</span>)}
@@ -252,7 +252,7 @@ export default function VenueDetailPage() {
         .sp-card{display:grid;grid-template-columns:1fr;overflow:hidden;padding:0}
         .sp-card__media{position:relative;background:#E7E3D6;min-height:190px}
         .sp-card__media>img{width:100%;height:100%;min-height:190px;max-height:260px;object-fit:cover;display:block}
-        .sp-card__ph{height:190px;display:flex;align-items:center;justify-content:center;color:#8a8f84}
+        .sp-card__ph{height:190px;display:flex;align-items:center;justify-content:center;color:#8A8A8A}
         .sp-card__thumbs{position:absolute;left:10px;bottom:10px;right:10px;display:flex;gap:6px;align-items:center}
         .sp-card__thumbs button{width:46px;height:36px;padding:0;border:2px solid rgba(255,255,255,.7);border-radius:8px;overflow:hidden;cursor:pointer;background:none}
         .sp-card__thumbs button[aria-current=true]{border-color:#C9A84C}
@@ -299,7 +299,7 @@ export default function VenueDetailPage() {
           </div>
 
           <h2 className="ph-h2" style={{ fontSize: '1.3rem', marginBottom: 10 }}>À propos</h2>
-          <p style={{ color: '#3b4a42', lineHeight: 1.8, fontSize: 15, margin: '0 0 28px', whiteSpace: 'pre-line' }}>{venue.description}</p>
+          <p style={{ color: '#404040', lineHeight: 1.8, fontSize: 15, margin: '0 0 28px', whiteSpace: 'pre-line' }}>{venue.description}</p>
 
           {spaces.length > 0 && (
             <section ref={spacesRef} id="espaces" style={{ marginBottom: 30, scrollMarginTop: 80 }}>
@@ -374,7 +374,7 @@ export default function VenueDetailPage() {
                     <Stars rating={r.rating} />
                   </div>
                   {r.title && <div style={{ fontWeight: 600, fontSize: 14 }}>{r.title}</div>}
-                  <p style={{ margin: 0, fontSize: 14, color: '#3b4a42', lineHeight: 1.6 }}>{r.comment}</p>
+                  <p style={{ margin: 0, fontSize: 14, color: '#404040', lineHeight: 1.6 }}>{r.comment}</p>
                   <span className="ph-muted" style={{ fontSize: 12 }}>{new Date(r.created_at).toLocaleDateString('fr-CI', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
                 </div>
               ))}

@@ -109,11 +109,11 @@ export default function Navbar() {
                 <Link to="/admin" title="Panel Admin" style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   width: 36, height: 36, borderRadius: 'var(--radius-sm)',
-                  background: '#0F2D1F', color: '#C9A84C',
+                  background: '#0A0A0A', color: '#C9A84C',
                   border: 'none', transition: 'all 0.15s',
                 }}
-                  onMouseEnter={e => e.currentTarget.style.background = '#1B6B4A'}
-                  onMouseLeave={e => e.currentTarget.style.background = '#0F2D1F'}
+                  onMouseEnter={e => e.currentTarget.style.background = '#111111'}
+                  onMouseLeave={e => e.currentTarget.style.background = '#0A0A0A'}
                 >
                   <Shield size={16} />
                 </Link>
@@ -145,7 +145,7 @@ export default function Navbar() {
                   <div style={{
                     width: 28, height: 28, borderRadius: '50%',
                     background: isAdmin
-                      ? '#0F2D1F'
+                      ? '#0A0A0A'
                       : isPro
                         ? 'linear-gradient(135deg,#C9A84C,#A07020)'
                         : 'var(--brand-green)',
@@ -181,11 +181,11 @@ export default function Navbar() {
                     <style>{`@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
                     {/* User info header */}
-                    <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', background: isAdmin ? '#0F2D1F' : 'var(--surface)' }}>
+                    <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', background: isAdmin ? '#0A0A0A' : 'var(--surface)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <div style={{
                           width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
-                          background: isAdmin ? '#1B6B4A' : isPro ? 'linear-gradient(135deg,#C9A84C,#A07020)' : 'var(--brand-green)',
+                          background: isAdmin ? '#111111' : isPro ? 'linear-gradient(135deg,#C9A84C,#A07020)' : 'var(--brand-green)',
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
                         }}>
                           {isAdmin ? <Shield size={16} color="#C9A84C" /> : <User size={16} color="#fff" />}
@@ -223,7 +223,7 @@ export default function Navbar() {
                       <Link key={to} to={to} onClick={() => setDropOpen(false)} style={{
                         display: 'flex', alignItems: 'center', gap: 10,
                         padding: '11px 16px', fontSize: 14, textDecoration: 'none',
-                        color: adm ? '#0F2D1F' : gold ? '#A07020' : 'var(--text-secondary)',
+                        color: adm ? '#0A0A0A' : gold ? '#A07020' : 'var(--text-secondary)',
                         fontWeight: adm || gold ? 700 : 400,
                         background: adm ? '#FFF8E7' : 'transparent',
                         transition: 'background 0.1s',

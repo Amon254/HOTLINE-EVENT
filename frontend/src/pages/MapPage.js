@@ -210,7 +210,7 @@ export default function MapPage() {
     filtered.forEach(venue => {
       const vid = venue.id;
       const isSelected = selectedRef.current?.id === vid;
-      const bg   = isSelected ? '#C9A84C' : '#1B6B4A';
+      const bg   = isSelected ? '#C9A84C' : '#111111';
       const size = isSelected ? 36 : 28;
 
       const icon = L.divIcon({
@@ -360,7 +360,7 @@ export default function MapPage() {
                   <button key={key} onClick={() => updFilter(key, !filters[key])} style={{
                     padding: '5px 11px', borderRadius: 20, fontSize: 12, cursor: 'pointer',
                     border: `1.5px solid ${filters[key] ? 'var(--brand-green)' : 'var(--border)'}`,
-                    background: filters[key] ? '#E8F5EE' : '#fff',
+                    background: filters[key] ? '#F2F2F2' : '#fff',
                     color: filters[key] ? 'var(--brand-green)' : 'var(--text-secondary)',
                     fontWeight: filters[key] ? 600 : 400,
                   }}>{label}</button>
@@ -391,7 +391,7 @@ export default function MapPage() {
           ) : filtered.map(v => (
             <button key={v.id} onClick={() => flyTo(v)} style={{
               width: '100%', padding: '11px 12px', textAlign: 'left',
-              background: selected?.id === v.id ? '#E8F5EE' : '#fff',
+              background: selected?.id === v.id ? '#F2F2F2' : '#fff',
               border: 'none', borderBottom: '1px solid var(--border)', cursor: 'pointer',
               borderLeft: `4px solid ${selected?.id === v.id ? 'var(--brand-green)' : 'transparent'}`,
               transition: 'background 0.12s',
@@ -527,7 +527,7 @@ export default function MapPage() {
                       [selected.has_ac,       <Wind size={9}/>,          'Clim'],
                       [selected.has_generator,<Zap size={9}/>,           'Groupe élec.'],
                     ].map(([has, icon, label]) => has ? (
-                      <span key={label} style={{ display:'inline-flex', alignItems:'center', gap:3, padding:'2px 8px', background:'#E8F5EE', borderRadius:20, fontSize:11, color:'var(--brand-green)', fontWeight:500 }}>
+                      <span key={label} style={{ display:'inline-flex', alignItems:'center', gap:3, padding:'2px 8px', background:'#F2F2F2', borderRadius:20, fontSize:11, color:'var(--brand-green)', fontWeight:500 }}>
                         {icon} {label}
                       </span>
                     ) : null)}

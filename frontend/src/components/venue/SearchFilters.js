@@ -109,7 +109,7 @@ export default function SearchFilters({ filters, onChange, categories: categorie
                 <button key={key} onClick={() => update(key, !filters[key])} style={{
                   padding: '6px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer',
                   border: `1.5px solid ${filters[key] ? 'var(--brand-green)' : 'var(--border)'}`,
-                  background: filters[key] ? '#E8F5EE' : 'var(--white)',
+                  background: filters[key] ? '#F2F2F2' : 'var(--white)',
                   color: filters[key] ? 'var(--brand-green)' : 'var(--text-secondary)',
                   fontWeight: filters[key] ? 600 : 400, transition: 'all 0.15s'
                 }}>
