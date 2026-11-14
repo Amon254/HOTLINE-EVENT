@@ -1,53 +1,74 @@
 {
-  "short_name": "EventHotline",
-  "name": "EventHotline — Lieux événementiels CI",
+  "short_name": "Event Pro",
+  "name": "Event Pro International",
   "description": "Trouvez et réservez les meilleurs espaces événementiels en Côte d'Ivoire",
   "icons": [
-    {
-      "src": "favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
     {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#1B6B4A",
-  "background_color": "#FAFAF8",
+  "theme_color": "#111111",
+  "background_color": "#FFFFFF",
   "lang": "fr",
-  "categories": ["business", "lifestyle"],
+  "categories": [
+    "business",
+    "lifestyle"
+  ],
   "shortcuts": [
     {
       "name": "Explorer les lieux",
       "short_name": "Explorer",
       "url": "/lieux",
-      "icons": [{ "src": "favicon.svg", "sizes": "any" }]
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Carte",
       "short_name": "Carte",
       "url": "/carte",
-      "icons": [{ "src": "favicon.svg", "sizes": "any" }]
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Messages",
       "short_name": "Messages",
       "url": "/messages",
-      "icons": [{ "src": "favicon.svg", "sizes": "any" }]
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

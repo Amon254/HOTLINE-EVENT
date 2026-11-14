@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { MapPin, User, LogOut, LayoutDashboard, PlusCircle, Crown, MessageSquare, Shield } from 'lucide-react';
+import { User, LogOut, LayoutDashboard, PlusCircle, Crown, MessageSquare, Shield } from 'lucide-react';
+import Logo from './Logo';
 import { useAuth } from '../../context/AuthContext';
 import { messagingAPI } from '../../api/messagingAPI';
 import apiClient from '../../api/client';
@@ -51,13 +52,8 @@ export default function Navbar() {
       <div className="container" style={{ display: 'flex', alignItems: 'center', height: 64, gap: 24 }}>
 
         {/* Logo */}
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-          <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--brand-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <MapPin size={18} color="#fff" />
-          </div>
-          <span style={{ fontFamily: 'Playfair Display', fontWeight: 700, fontSize: 20, color: 'var(--brand-green)' }}>
-            EventHotline
-          </span>
+        <Link to="/" aria-label="Event Pro International — accueil" style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+          <Logo height={40} />
         </Link>
 
         {/* Nav links */}

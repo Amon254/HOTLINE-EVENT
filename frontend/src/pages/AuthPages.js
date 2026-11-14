@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { MapPin, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import Logo from '../components/common/Logo';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 
@@ -9,11 +10,8 @@ function AuthLayout({ title, subtitle, children, switchText, switchLink, switchL
     <div style={{ minHeight: '100vh', background: 'var(--surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <div style={{ width: '100%', maxWidth: 440 }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 24 }}>
-            <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--brand-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <MapPin size={20} color="#fff" />
-            </div>
-            <span style={{ fontFamily: 'Playfair Display', fontSize: 22, fontWeight: 700, color: 'var(--brand-green)' }}>EventHotline</span>
+          <Link to="/" aria-label="Event Pro International — accueil" style={{ display: 'inline-flex', marginBottom: 24 }}>
+            <Logo height={56} />
           </Link>
           <h1 style={{ fontSize: '1.6rem', marginBottom: 6 }}>{title}</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{subtitle}</p>

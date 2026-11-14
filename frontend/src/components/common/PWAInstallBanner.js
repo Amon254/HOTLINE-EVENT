@@ -35,19 +35,18 @@ export default function PWAInstallBanner() {
           @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
         `}</style>
 
-        {/* Logo */}
-        <div style={{
-          width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-          background: '#1B6B4A', display: 'flex', alignItems: 'center',
-          justifyContent: 'center', fontSize: 22,
-        }}>
-          📍
-        </div>
+        {/* Icône de l'application */}
+        <img
+          src={`${process.env.PUBLIC_URL || ''}/icon-192.png`}
+          alt="Event Pro International"
+          width={44} height={44}
+          style={{ width: 44, height: 44, borderRadius: 12, flexShrink: 0, display: 'block' }}
+        />
 
         {/* Text */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>
-            Installer EventHotline
+            Installer Event Pro
           </div>
           <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>
             Accès rapide depuis votre écran d'accueil

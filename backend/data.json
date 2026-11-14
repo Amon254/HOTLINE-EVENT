@@ -1,0 +1,572 @@
+[
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$Vbt0LJngD3SAkRP2ETXy3E$odOIXtbMns0KVHMBvBH6aCSOYgL8gFIDpP1Gw5MEsUc=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "serge@gmail.com",
+    "first_name": "Serge",
+    "last_name": "AMON",
+    "email": "affiansergekonin@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-06-12T11:35:06.711Z",
+    "role": "client",
+    "phone": "+2250747041368",
+    "city": "Abidjan",
+    "avatar": "",
+    "created_at": "2026-06-12T11:35:07.667Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$d1howJVxDMjZbtMrV5Ql7u$4EzLMKpSsKs1C/EIgfJ/G9ANrUdBMBs1zByo/8uLCwQ=",
+    "last_login": "2026-06-12T14:52:34.851Z",
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "Admin",
+    "last_name": "EventHotline",
+    "email": "admin@eventhotline.ci",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-06-12T11:45:50.682Z",
+    "role": "admin",
+    "phone": "",
+    "city": "Abidjan",
+    "avatar": "",
+    "created_at": "2026-06-12T11:45:50.683Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$HzZzJ1cGEB9k1mRqD5KrQN$vq16wyYa+4a0tbVB4548E7xXZTIRGJYvz81tn7HaI8A=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "manager1",
+    "first_name": "Kouassi",
+    "last_name": "Amenan",
+    "email": "manager@eventhotline.ci",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-06-12T11:45:51.547Z",
+    "role": "manager",
+    "phone": "+225 07 12 34 56 78",
+    "city": "Abidjan",
+    "avatar": "",
+    "created_at": "2026-06-12T11:45:51.547Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$W70i5vyw0Ws9kIFElYdjpg$1XuyOPnyphn5xF9MXrQm/3yu4fcOLFDP5sYtsa1Z8wA=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "AMON",
+    "first_name": "Serge",
+    "last_name": "AMON",
+    "email": "affiansergekonin@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-06-12T11:57:33.914Z",
+    "role": "manager",
+    "phone": "serge.amon@gmail.com",
+    "city": "Abidjan",
+    "avatar": "",
+    "created_at": "2026-06-12T11:57:34.830Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "venues.venuecategory",
+  "pk": 1,
+  "fields": {
+    "name": "Salle de fête",
+    "icon": "party-popper",
+    "slug": "salle-de-fete"
+  }
+},
+{
+  "model": "venues.venuecategory",
+  "pk": 2,
+  "fields": {
+    "name": "Hôtel & Resort",
+    "icon": "hotel",
+    "slug": "hotel-resort"
+  }
+},
+{
+  "model": "venues.venuecategory",
+  "pk": 3,
+  "fields": {
+    "name": "Rooftop & Terrasse",
+    "icon": "sunset",
+    "slug": "rooftop-terrasse"
+  }
+},
+{
+  "model": "venues.venuecategory",
+  "pk": 4,
+  "fields": {
+    "name": "Espace Conférence",
+    "icon": "presentation",
+    "slug": "espace-conference"
+  }
+},
+{
+  "model": "venues.venuecategory",
+  "pk": 5,
+  "fields": {
+    "name": "Jardin & Plein air",
+    "icon": "tree",
+    "slug": "jardin-plein-air"
+  }
+},
+{
+  "model": "venues.venuecategory",
+  "pk": 6,
+  "fields": {
+    "name": "Restaurant & Lounge",
+    "icon": "utensils",
+    "slug": "restaurant-lounge"
+  }
+},
+{
+  "model": "venues.venue",
+  "pk": 1,
+  "fields": {
+    "manager": [
+      "manager1"
+    ],
+    "name": "Palais des Congrès de Cocody",
+    "slug": "palais-congres-cocody",
+    "category": 4,
+    "description": "Grand espace de conférence au cœur de Cocody, équipé des dernières technologies audiovisuelles. Idéal pour séminaires, conférences internationales et événements d'entreprise.",
+    "short_description": "Grand espace conférence high-tech au cœur de Cocody",
+    "address": "Boulevard de France, Cocody, Abidjan",
+    "city": "Abidjan",
+    "district": "Cocody",
+    "latitude": "5.369800",
+    "longitude": "-3.973800",
+    "capacity_min": 50,
+    "capacity_max": 800,
+    "price_per_day": "500000",
+    "price_per_hour": "80000",
+    "event_types": [
+      "conference",
+      "corporate",
+      "exposition"
+    ],
+    "has_parking": true,
+    "has_wifi": true,
+    "has_catering": false,
+    "has_sound_system": true,
+    "has_projector": true,
+    "has_ac": true,
+    "has_generator": true,
+    "has_security": true,
+    "amenities_other": "",
+    "cover_image": "",
+    "status": "active",
+    "is_featured": true,
+    "views_count": 8,
+    "created_at": "2026-06-12T11:45:52.380Z",
+    "updated_at": "2026-06-12T11:45:52.380Z"
+  }
+},
+{
+  "model": "venues.venue",
+  "pk": 2,
+  "fields": {
+    "manager": [
+      "manager1"
+    ],
+    "name": "Espace Émeraude Plateau",
+    "slug": "espace-emeraude-plateau",
+    "category": 1,
+    "description": "Salle de fête luxueuse au Plateau, parfaite pour mariages et anniversaires. Décoration raffinée, service traiteur inclus sur demande.",
+    "short_description": "Salle luxueuse pour mariages & anniversaires au Plateau",
+    "address": "Avenue Terrasson de Fougères, Plateau, Abidjan",
+    "city": "Abidjan",
+    "district": "Plateau",
+    "latitude": "5.320300",
+    "longitude": "-4.016300",
+    "capacity_min": 100,
+    "capacity_max": 500,
+    "price_per_day": "750000",
+    "price_per_hour": "120000",
+    "event_types": [
+      "mariage",
+      "anniversaire",
+      "cocktail"
+    ],
+    "has_parking": true,
+    "has_wifi": true,
+    "has_catering": true,
+    "has_sound_system": true,
+    "has_projector": false,
+    "has_ac": true,
+    "has_generator": true,
+    "has_security": false,
+    "amenities_other": "",
+    "cover_image": "",
+    "status": "active",
+    "is_featured": true,
+    "views_count": 18,
+    "created_at": "2026-06-12T11:45:52.386Z",
+    "updated_at": "2026-06-12T11:45:52.386Z"
+  }
+},
+{
+  "model": "venues.venue",
+  "pk": 3,
+  "fields": {
+    "manager": [
+      "manager1"
+    ],
+    "name": "Rooftop La Vue Marcory",
+    "slug": "rooftop-la-vue-marcory",
+    "category": 3,
+    "description": "Rooftop panoramique avec vue sur la lagune. Ambiance unique pour cocktails, soirées d'entreprise et célébrations en plein air avec coucher de soleil.",
+    "short_description": "Rooftop avec vue lagune, parfait pour soirées & cocktails",
+    "address": "Zone 4, Marcory, Abidjan",
+    "city": "Abidjan",
+    "district": "Marcory",
+    "latitude": "5.299900",
+    "longitude": "-3.999500",
+    "capacity_min": 30,
+    "capacity_max": 200,
+    "price_per_day": "400000",
+    "price_per_hour": "70000",
+    "event_types": [
+      "cocktail",
+      "anniversaire",
+      "corporate"
+    ],
+    "has_parking": false,
+    "has_wifi": true,
+    "has_catering": true,
+    "has_sound_system": true,
+    "has_projector": false,
+    "has_ac": false,
+    "has_generator": true,
+    "has_security": false,
+    "amenities_other": "",
+    "cover_image": "",
+    "status": "active",
+    "is_featured": true,
+    "views_count": 40,
+    "created_at": "2026-06-12T11:45:52.391Z",
+    "updated_at": "2026-06-12T11:45:52.391Z"
+  }
+},
+{
+  "model": "venues.venue",
+  "pk": 4,
+  "fields": {
+    "manager": [
+      "manager1"
+    ],
+    "name": "Villa Jardin Riviera Golf",
+    "slug": "villa-jardin-riviera-golf",
+    "category": 5,
+    "description": "Magnifique jardin privatif dans la Riviera pour vos événements en plein air. Espace verdoyant, piscine, et logement disponible.",
+    "short_description": "Jardin privatif avec piscine à la Riviera",
+    "address": "Riviera Golf, Cocody, Abidjan",
+    "city": "Abidjan",
+    "district": "Riviera",
+    "latitude": "5.381200",
+    "longitude": "-3.960100",
+    "capacity_min": 20,
+    "capacity_max": 300,
+    "price_per_day": "600000",
+    "price_per_hour": null,
+    "event_types": [
+      "mariage",
+      "anniversaire",
+      "cocktail",
+      "corporate"
+    ],
+    "has_parking": true,
+    "has_wifi": true,
+    "has_catering": true,
+    "has_sound_system": false,
+    "has_projector": false,
+    "has_ac": false,
+    "has_generator": true,
+    "has_security": true,
+    "amenities_other": "",
+    "cover_image": "",
+    "status": "active",
+    "is_featured": false,
+    "views_count": 6,
+    "created_at": "2026-06-12T11:45:52.395Z",
+    "updated_at": "2026-06-12T11:45:52.395Z"
+  }
+},
+{
+  "model": "venues.venue",
+  "pk": 5,
+  "fields": {
+    "manager": [
+      "manager1"
+    ],
+    "name": "Salle Ivoire Yopougon",
+    "slug": "salle-ivoire-yopougon",
+    "category": 1,
+    "description": "Grande salle de fête accessible à Yopougon, idéale pour baptêmes, mariages et fêtes communautaires. Espace spacieux et bien aéré.",
+    "short_description": "Grande salle accessible pour fêtes & cérémonies à Yopougon",
+    "address": "Yopougon Attié, Abidjan",
+    "city": "Abidjan",
+    "district": "Yopougon",
+    "latitude": "5.346700",
+    "longitude": "-4.078000",
+    "capacity_min": 50,
+    "capacity_max": 600,
+    "price_per_day": "200000",
+    "price_per_hour": "35000",
+    "event_types": [
+      "mariage",
+      "anniversaire",
+      "autre"
+    ],
+    "has_parking": true,
+    "has_wifi": false,
+    "has_catering": false,
+    "has_sound_system": true,
+    "has_projector": false,
+    "has_ac": true,
+    "has_generator": true,
+    "has_security": false,
+    "amenities_other": "",
+    "cover_image": "",
+    "status": "active",
+    "is_featured": false,
+    "views_count": 8,
+    "created_at": "2026-06-12T11:45:52.401Z",
+    "updated_at": "2026-06-12T11:45:52.401Z"
+  }
+},
+{
+  "model": "venues.venue",
+  "pk": 6,
+  "fields": {
+    "manager": [
+      "manager1"
+    ],
+    "name": "Le Loft Bingerville",
+    "slug": "le-loft-bingerville",
+    "category": 6,
+    "description": "Espace lounge moderne en bordure de lagune à Bingerville. Cadre naturel exceptionnel pour des événements intimistes ou des séminaires résidentiels.",
+    "short_description": "Lounge en bord de lagune à Bingerville",
+    "address": "Route de Bingerville, Abidjan",
+    "city": "Abidjan",
+    "district": "Bingerville",
+    "latitude": "5.355000",
+    "longitude": "-3.883000",
+    "capacity_min": 15,
+    "capacity_max": 120,
+    "price_per_day": "350000",
+    "price_per_hour": "60000",
+    "event_types": [
+      "cocktail",
+      "corporate",
+      "conference"
+    ],
+    "has_parking": true,
+    "has_wifi": true,
+    "has_catering": true,
+    "has_sound_system": false,
+    "has_projector": false,
+    "has_ac": true,
+    "has_generator": true,
+    "has_security": false,
+    "amenities_other": "",
+    "cover_image": "",
+    "status": "active",
+    "is_featured": false,
+    "views_count": 8,
+    "created_at": "2026-06-12T11:45:52.405Z",
+    "updated_at": "2026-06-12T11:45:52.405Z"
+  }
+},
+{
+  "model": "venues.venue",
+  "pk": 7,
+  "fields": {
+    "manager": [
+      "manager1"
+    ],
+    "name": "Grand Hôtel Sofitel Abidjan",
+    "slug": "sofitel-abidjan",
+    "category": 2,
+    "description": "Hôtel 5 étoiles avec salles d'événements de prestige. Service haut de gamme, restauration gastronomique et vue panoramique sur la lagune Ébrié.",
+    "short_description": "Hôtel 5★ avec salles de prestige vue lagune",
+    "address": "Avenue du Général de Gaulle, Plateau, Abidjan",
+    "city": "Abidjan",
+    "district": "Plateau",
+    "latitude": "5.322400",
+    "longitude": "-4.019600",
+    "capacity_min": 10,
+    "capacity_max": 1000,
+    "price_per_day": "1500000",
+    "price_per_hour": "200000",
+    "event_types": [
+      "mariage",
+      "corporate",
+      "conference",
+      "cocktail",
+      "exposition"
+    ],
+    "has_parking": true,
+    "has_wifi": true,
+    "has_catering": true,
+    "has_sound_system": true,
+    "has_projector": true,
+    "has_ac": true,
+    "has_generator": true,
+    "has_security": true,
+    "amenities_other": "",
+    "cover_image": "",
+    "status": "active",
+    "is_featured": true,
+    "views_count": 39,
+    "created_at": "2026-06-12T11:45:52.409Z",
+    "updated_at": "2026-06-12T11:45:52.409Z"
+  }
+},
+{
+  "model": "venues.venue",
+  "pk": 8,
+  "fields": {
+    "manager": [
+      "manager1"
+    ],
+    "name": "Espace Culturel de Treichville",
+    "slug": "espace-culturel-treichville",
+    "category": 1,
+    "description": "Salle polyvalente au cœur de Treichville, alliant modernité et authenticité ivoirienne. Parfaite pour concerts, expositions et événements culturels.",
+    "short_description": "Espace polyvalent pour concerts & événements culturels",
+    "address": "Avenue 13, Treichville, Abidjan",
+    "city": "Abidjan",
+    "district": "Treichville",
+    "latitude": "5.300000",
+    "longitude": "-4.010000",
+    "capacity_min": 100,
+    "capacity_max": 400,
+    "price_per_day": "300000",
+    "price_per_hour": "50000",
+    "event_types": [
+      "concert",
+      "exposition",
+      "anniversaire",
+      "autre"
+    ],
+    "has_parking": false,
+    "has_wifi": true,
+    "has_catering": false,
+    "has_sound_system": true,
+    "has_projector": false,
+    "has_ac": true,
+    "has_generator": true,
+    "has_security": false,
+    "amenities_other": "",
+    "cover_image": "",
+    "status": "active",
+    "is_featured": false,
+    "views_count": 18,
+    "created_at": "2026-06-12T11:45:52.414Z",
+    "updated_at": "2026-06-12T11:45:52.414Z"
+  }
+},
+{
+  "model": "reservations.reservation",
+  "pk": 1,
+  "fields": {
+    "venue": 8,
+    "client": [
+      "serge@gmail.com"
+    ],
+    "event_date": "2026-06-16",
+    "event_end_date": "2026-06-17",
+    "event_type": "mariage",
+    "guests_count": 400,
+    "message": "Bonjour, j'aimerais organiser le mariage de mon frère dans votre local à la date prevue.",
+    "total_price": "600000",
+    "status": "pending",
+    "manager_note": "",
+    "created_at": "2026-06-14T10:14:53.190Z",
+    "updated_at": "2026-06-14T10:14:53.190Z"
+  }
+},
+{
+  "model": "subscriptions.plan",
+  "pk": 1,
+  "fields": {
+    "name": "Gratuit",
+    "slug": "free",
+    "price_monthly": "0",
+    "max_venues": 1,
+    "max_photos": 5,
+    "max_videos": 0,
+    "has_analytics": false,
+    "has_priority_listing": false,
+    "has_messaging": true,
+    "description": "Pour le grand public, toujours gratuit."
+  }
+},
+{
+  "model": "subscriptions.plan",
+  "pk": 2,
+  "fields": {
+    "name": "Pro Gestionnaire",
+    "slug": "pro",
+    "price_monthly": "10000",
+    "max_venues": 999,
+    "max_photos": 20,
+    "max_videos": 5,
+    "has_analytics": true,
+    "has_priority_listing": true,
+    "has_messaging": true,
+    "description": "Pour les gestionnaires d'espaces événementiels professionnels."
+  }
+},
+{
+  "model": "subscriptions.subscription",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "AMON"
+    ],
+    "plan": 1,
+    "status": "active",
+    "started_at": "2026-08-25T22:04:16.302Z",
+    "expires_at": null,
+    "auto_renew": true
+  }
+},
+{
+  "model": "subscriptions.subscription",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "admin"
+    ],
+    "plan": 1,
+    "status": "active",
+    "started_at": "2026-08-26T06:01:37.026Z",
+    "expires_at": null,
+    "auto_renew": true
+  }
+}
+]
