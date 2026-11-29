@@ -10,7 +10,8 @@ from accounts.models import User
 from venues.models import Venue, VenueCategory
 from reservations.models import Reservation
 from reviews.models import Review
-from subscriptions.models import Subscription, Payment, Plan
+from subscriptions.models import Subscription, Payment, Plan, AdminLog
+from subscriptions.entitlements import family_of, free_slug, pro_slug, get_plan, PRO_SLUGS
 from messaging.models import Conversation, Message
 
 
@@ -19,8 +20,46 @@ class IsAdminStaff(permissions.BasePermission):
         return request.user.is_authenticated and (request.user.is_staff or request.user.role == 'admin')
 
 
-class AdminStatsView(APIView):
+VERBS = {'POST': 'Création / action', 'PATCH': 'Modification', 'PUT': 'Modification', 'DELETE': 'Suppression'}
+RESOURCES = {'users': 'utilisateur', 'venues': 'lieu', 'payments': 'paiement', 'reservations': 'réservation',
+             'reviews': 'avis', 'categories': 'catégorie', 'plans': 'plan'}
+SENSITIVE = {'password', 'new_password'}
+
+
+class AdminAPIView(APIView):
+    """Vue de base de l'administration : accès réservé + journalisation automatique."""
     permission_classes = [IsAdminStaff]
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        try:
+            if request.method in VERBS and response.status_code < 400 and request.user.is_authenticated:
+                self._log(request)
+        except Exception:  # le journal ne doit jamais casser une action
+            pass
+        return response
+
+    def _log(self, request):
+        from subscriptions.models import AdminLog
+        parts = [p for p in request.path.strip('/').split('/') if p]
+        i = parts.index('admin-panel') if 'admin-panel' in parts else -1
+        rest = parts[i + 1:] if i >= 0 else parts
+        resource = rest[0] if rest else ''
+        target = rest[1] if len(rest) > 1 and rest[1].isdigit() else ''
+        sub = rest[2] if len(rest) > 2 else (rest[1] if len(rest) > 1 and not rest[1].isdigit() else '')
+        data = request.data if hasattr(request.data, 'items') else {}
+        keys = [k for k in data.keys() if k not in SENSITIVE]
+        detail = ', '.join(f"{k}={str(data[k])[:40]}" for k in keys[:6])
+        label = RESOURCES.get(resource, resource)
+        action = f"{VERBS[request.method]} · {label}" + (f" · {sub}" if sub else '')
+        AdminLog.objects.create(
+            actor=request.user, actor_name=request.user.get_full_name() or request.user.username,
+            action=action[:200], resource=resource, target_id=target, detail=detail[:500],
+            ip=(request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[0].strip() or request.META.get('REMOTE_ADDR') or None),
+        )
+
+
+class AdminStatsView(AdminAPIView):
 
     def get(self, request):
         now = timezone.now()
@@ -45,9 +84,14 @@ class AdminStatsView(APIView):
         revenue        = Reservation.objects.filter(status='confirmed').aggregate(t=Sum('total_price'))['t'] or 0
 
         # Subscriptions
-        pro_subs    = Subscription.objects.filter(plan__slug__in=['pro', 'client_pro'], status='active').count()
+        active_pro  = Subscription.objects.filter(plan__slug__in=PRO_SLUGS, status='active').exclude(expires_at__lt=now)
+        pro_subs    = active_pro.count()
+        pro_managers = active_pro.filter(plan__slug='pro').count()
+        pro_clients  = active_pro.filter(plan__slug='client_pro').count()
         pending_pay = Payment.objects.filter(status='pending').count()
-        mrr         = int(Subscription.objects.filter(plan__slug__in=['pro', 'client_pro'], status='active').aggregate(t=Sum('plan__price_monthly'))['t'] or 0)
+        mrr         = int(active_pro.aggregate(t=Sum('plan__price_monthly'))['t'] or 0)
+        collected   = int(Payment.objects.filter(status='confirmed').aggregate(t=Sum('amount'))['t'] or 0)
+        collected_month = int(Payment.objects.filter(status='confirmed', created_at__gte=month_ago).aggregate(t=Sum('amount'))['t'] or 0)
 
         # Messages
         total_conv  = Conversation.objects.count()
@@ -61,16 +105,17 @@ class AdminStatsView(APIView):
         growth      = round(((users_this - users_prev) / max(users_prev, 1)) * 100, 1)
 
         return Response({
-            'users':         { 'total': total_users, 'new_week': new_users_week, 'managers': managers, 'clients': clients, 'growth': growth },
+            'users':         { 'active': User.objects.filter(is_active=True).count(), 'suspended': User.objects.filter(is_active=False).count(), 'total': total_users, 'new_week': new_users_week, 'managers': managers, 'clients': clients, 'growth': growth },
             'venues':        { 'total': total_venues, 'active': active_venues, 'pending': pending_venues },
             'reservations':  { 'total': total_res, 'pending': pending_res, 'confirmed': confirmed_res, 'revenue': int(revenue) },
-            'subscriptions': { 'pro_active': pro_subs, 'pending_payments': pending_pay, 'mrr': mrr },
-            'messaging':     { 'conversations': total_conv, 'messages': total_msgs, 'new_week': new_msgs },
+            'subscriptions': { 'pro_managers': pro_managers, 'pro_clients': pro_clients, 'collected': collected, 'collected_month': collected_month, 'pro_active': pro_subs, 'pending_payments': pending_pay, 'mrr': mrr },
+            'reviews':       { 'total': Review.objects.count() },
+            'recent':        recent_activity(),
+            'messaging':     { 'priority': Conversation.objects.filter(is_priority=True).count(), 'conversations': total_conv, 'messages': total_msgs, 'new_week': new_msgs },
         })
 
 
-class AdminUsersView(APIView):
-    permission_classes = [IsAdminStaff]
+class AdminUsersView(AdminAPIView):
 
     def get(self, request):
         qs = User.objects.annotate(
@@ -84,21 +129,21 @@ class AdminUsersView(APIView):
         if search: qs = qs.filter(Q(username__icontains=search)|Q(email__icontains=search)|Q(first_name__icontains=search)|Q(last_name__icontains=search))
 
         data = []
-        for u in qs[:100]:
+        for u in qs[:1000]:
             sub = getattr(u, 'subscription', None)
             data.append({
                 'id': u.id, 'username': u.username, 'email': u.email,
                 'first_name': u.first_name, 'last_name': u.last_name,
                 'role': u.role, 'city': u.city, 'phone': u.phone,
-                'is_active': u.is_active, 'date_joined': u.date_joined,
+                'is_active': u.is_active, 'date_joined': u.date_joined, 'last_login': u.last_login,
                 'venues_count': u.venues_count,
                 'reservations_count': u.reservations_count,
                 'subscription': {
-                    'plan': sub.plan.name if sub else 'Gratuit',
+                    'plan': sub.plan.name if sub else 'Gratuit', 'slug': sub.plan.slug if sub else '',
                     'status': sub.status if sub else '—',
                     'is_active': sub.is_active if sub else False,
                     'expires_at': sub.expires_at if sub else None,
-                } if sub else {'plan': 'Gratuit', 'status': 'free', 'is_active': True, 'expires_at': None},
+                } if sub else {'plan': 'Gratuit', 'slug': '', 'status': 'free', 'is_active': True, 'expires_at': None},
             })
         return Response(data)
 
@@ -135,7 +180,7 @@ class AdminUsersView(APIView):
                 months = max(1, min(int(request.data.get('months', 1)), 36))
             except (TypeError, ValueError):
                 return Response({'error': 'Durée invalide'}, status=400)
-            pro = Plan.objects.get(slug='pro')
+            pro = get_plan(pro_slug(family_of(u)))
             sub, _ = Subscription.objects.get_or_create(user=u, defaults={'plan': pro})
             sub.plan = pro
             sub.extend(months=months)
@@ -143,7 +188,7 @@ class AdminUsersView(APIView):
         if action == 'revoke_pro':
             sub = getattr(u, 'subscription', None)
             if sub:
-                sub.plan = Plan.objects.get(slug='free'); sub.status = 'active'; sub.expires_at = None; sub.save()
+                sub.plan = get_plan(free_slug(family_of(u))); sub.status = 'active'; sub.expires_at = None; sub.save()
             return Response({'success': True})
         return Response({'error': 'Action inconnue'}, status=400)
 
@@ -173,8 +218,7 @@ class AdminUsersView(APIView):
         return Response({'success': bool(deleted)}, status=200 if deleted else 404)
 
 
-class AdminVenuesView(APIView):
-    permission_classes = [IsAdminStaff]
+class AdminVenuesView(AdminAPIView):
 
     def get(self, request):
         qs = Venue.objects.select_related('manager', 'category').annotate(
@@ -228,8 +272,7 @@ class AdminVenuesView(APIView):
         return Response({'success': bool(deleted)}, status=200 if deleted else 404)
 
 
-class AdminPaymentsView(APIView):
-    permission_classes = [IsAdminStaff]
+class AdminPaymentsView(AdminAPIView):
 
     def get(self, request):
         qs = Payment.objects.select_related('user', 'subscription__plan').order_by('-created_at')
@@ -269,7 +312,7 @@ class AdminPaymentsView(APIView):
             p.save()
             sub = p.subscription
             if not sub.payments.filter(status='confirmed').exists():
-                free = Plan.objects.get(slug='free')
+                free = get_plan(free_slug(family_of(p.user)))
                 sub.plan = free; sub.status = 'active'; sub.expires_at = None; sub.save()
             return Response({'success': True})
         return Response({'error': 'Action inconnue'}, status=400)
@@ -280,8 +323,7 @@ class AdminPaymentsView(APIView):
         return Response({'success': bool(deleted)}, status=200 if deleted else 404)
 
 
-class AdminReservationsView(APIView):
-    permission_classes = [IsAdminStaff]
+class AdminReservationsView(AdminAPIView):
 
     def get(self, request):
         qs = Reservation.objects.select_related('venue', 'client').order_by('-created_at')
@@ -320,8 +362,7 @@ class AdminReservationsView(APIView):
         return Response({'success': bool(deleted)}, status=200 if deleted else 404)
 
 
-class AdminReviewsView(APIView):
-    permission_classes = [IsAdminStaff]
+class AdminReviewsView(AdminAPIView):
 
     def get(self, request):
         qs = Review.objects.select_related('venue', 'author').order_by('-created_at')[:300]
@@ -336,8 +377,7 @@ class AdminReviewsView(APIView):
         return Response({'success': bool(deleted)}, status=200 if deleted else 404)
 
 
-class AdminCategoriesView(APIView):
-    permission_classes = [IsAdminStaff]
+class AdminCategoriesView(AdminAPIView):
 
     def get(self, request):
         return Response([{'id': c.id, 'name': c.name, 'icon': c.icon, 'slug': c.slug,
@@ -370,13 +410,16 @@ class AdminCategoriesView(APIView):
         return Response({'success': bool(deleted)}, status=200 if deleted else 404)
 
 
-class AdminPlansView(APIView):
-    permission_classes = [IsAdminStaff]
-    FIELDS = ['name', 'price_monthly', 'max_venues', 'max_photos', 'max_videos',
-              'has_analytics', 'has_priority_listing', 'has_messaging', 'description']
+class AdminPlansView(AdminAPIView):
+    FIELDS = ['name', 'price_monthly', 'max_venues', 'max_photos', 'max_videos', 'max_spaces_per_venue',
+              'max_contacts_per_month', 'max_favorites', 'max_compare',
+              'has_analytics', 'has_priority_listing', 'has_messaging', 'has_priority_requests', 'description']
+    NULLABLE = ('max_contacts_per_month', 'max_favorites')
 
     def get(self, request):
-        return Response([{**{f: getattr(p, f) for f in self.FIELDS}, 'id': p.id, 'slug': p.slug,
+        for slug in ('free', 'pro', 'client_free', 'client_pro'):
+            get_plan(slug)
+        return Response([{**{f: getattr(p, f) for f in self.FIELDS}, 'id': p.id, 'slug': p.slug, 'audience': p.audience,
                           'price_monthly': int(p.price_monthly),
                           'subscribers': p.subscriptions.count()} for p in Plan.objects.all()])
 
@@ -386,13 +429,15 @@ class AdminPlansView(APIView):
             return Response({'error': 'Plan introuvable'}, status=404)
         for f in self.FIELDS:
             if f in request.data:
-                setattr(p, f, request.data[f])
+                v = request.data[f]
+                if f in self.NULLABLE and (v in ('', None)):
+                    v = None
+                setattr(p, f, v)
         p.save()
         return Response({'success': True})
 
 
-class AdminChartsView(APIView):
-    permission_classes = [IsAdminStaff]
+class AdminChartsView(AdminAPIView):
 
     def get(self, request):
         from django.db.models.functions import TruncMonth, TruncWeek
@@ -414,7 +459,7 @@ class AdminChartsView(APIView):
         # ── Abonnements Pro par mois
         subs_by_month = (
             Subscription.objects
-            .filter(started_at__gte=now - timedelta(days=365), plan__slug__in=['pro', 'client_pro'])
+            .filter(started_at__gte=now - timedelta(days=365), plan__slug__in=PRO_SLUGS)
             .annotate(month=TruncMonth('started_at'))
             .values('month')
             .annotate(total=Count('id'))
@@ -483,7 +528,7 @@ class AdminChartsView(APIView):
             month_start = (now.replace(day=1) - timedelta(days=i*30)).replace(day=1)
             month_end = (month_start + timedelta(days=32)).replace(day=1)
             active_qs = Subscription.objects.filter(
-                plan__slug__in=['pro', 'client_pro'], status='active',
+                plan__slug__in=PRO_SLUGS, status='active',
                 started_at__lt=month_end,
             ).filter(Q(expires_at__gte=month_start) | Q(expires_at__isnull=True))
             active = active_qs.count()
@@ -512,3 +557,130 @@ class AdminChartsView(APIView):
             'res_by_type':    [{'type': x['event_type'], 'total': x['total']} for x in res_by_type],
             'mrr_by_month':   mrr_by_month,
         })
+
+
+# ═════════════════════════ Nouveautés du tableau de bord ═════════════════════════
+
+def _name(u):
+    return (f"{u.first_name} {u.last_name}".strip() or u.username) if u else '—'
+
+
+def recent_activity(limit=12):
+    """Flux d'activité récent : inscriptions, lieux, paiements, réservations."""
+    ev = []
+    for u in User.objects.order_by('-date_joined')[:6]:
+        ev.append({'type': 'user', 'text': f"{_name(u)} a rejoint la plateforme ({u.get_role_display() if hasattr(u, 'get_role_display') else u.role})", 'at': u.date_joined})
+    for v in Venue.objects.select_related('manager').order_by('-created_at')[:6]:
+        ev.append({'type': 'venue', 'text': f"Lieu « {v.name} » ajouté par {_name(v.manager)}", 'at': v.created_at})
+    for p in Payment.objects.select_related('user').order_by('-created_at')[:6]:
+        ev.append({'type': 'payment', 'text': f"Paiement {p.get_method_display()} de {int(p.amount):,} F ({p.get_status_display().lower()}) — {_name(p.user)}".replace(',', ' '), 'at': p.created_at})
+    for r in Reservation.objects.select_related('venue', 'client').order_by('-created_at')[:6]:
+        ev.append({'type': 'reservation', 'text': f"Demande de {_name(r.client)} pour « {r.venue.name} »", 'at': r.created_at})
+    ev.sort(key=lambda e: e['at'], reverse=True)
+    return ev[:limit]
+
+
+class AdminUsersBulkView(AdminAPIView):
+    """POST users/bulk/  {ids:[...], action:'activate'|'deactivate'|'delete'}"""
+
+    def post(self, request):
+        ids = [int(i) for i in (request.data.get('ids') or []) if str(i).isdigit()]
+        action = request.data.get('action')
+        if not ids or action not in ('activate', 'deactivate', 'delete'):
+            return Response({'error': 'Sélection ou action invalide'}, status=400)
+        ids = [i for i in ids if i != request.user.pk]  # jamais soi-même
+        qs = User.objects.filter(pk__in=ids)
+        if action == 'delete':
+            n = qs.exclude(is_superuser=True).delete()[0]
+        else:
+            n = qs.exclude(is_superuser=True).update(is_active=(action == 'activate'))
+        return Response({'success': True, 'count': n})
+
+
+class AdminConversationsView(AdminAPIView):
+    """Supervision des conversations (lecture) ; DELETE pour modérer."""
+
+    def get(self, request):
+        cid = request.query_params.get('id')
+        if cid:
+            c = Conversation.objects.filter(pk=cid).select_related('venue', 'client', 'manager').first()
+            if not c:
+                return Response({'error': 'Introuvable'}, status=404)
+            return Response({'id': c.id, 'venue': c.venue.name, 'client': _name(c.client), 'manager': _name(c.manager),
+                             'messages': [{'id': m.id, 'sender': _name(m.sender), 'is_client': m.sender_id == c.client_id,
+                                           'body': m.body, 'created_at': m.created_at} for m in c.messages.select_related('sender')[:300]]})
+        qs = Conversation.objects.select_related('venue', 'client', 'manager').annotate(n=Count('messages')).order_by('-updated_at')[:300]
+        out = []
+        for c in qs:
+            last = c.last_message
+            out.append({'id': c.id, 'venue': c.venue.name, 'client': _name(c.client), 'manager': _name(c.manager),
+                        'is_priority': c.is_priority, 'messages': c.n,
+                        'last': (last.body[:90] if last else ''), 'updated_at': c.updated_at})
+        return Response(out)
+
+    def delete(self, request, conv_id):
+        deleted, _ = Conversation.objects.filter(pk=conv_id).delete()
+        return Response({'success': bool(deleted)}, status=200 if deleted else 404)
+
+
+class AdminLogsView(AdminAPIView):
+    def get(self, request):
+        qs = AdminLog.objects.all()
+        res = request.query_params.get('resource')
+        q = request.query_params.get('search')
+        if res: qs = qs.filter(resource=res)
+        if q: qs = qs.filter(Q(actor_name__icontains=q) | Q(action__icontains=q) | Q(detail__icontains=q))
+        return Response([{'id': l.id, 'actor': l.actor_name, 'action': l.action, 'resource': l.resource,
+                          'target_id': l.target_id, 'detail': l.detail, 'ip': l.ip, 'created_at': l.created_at} for l in qs[:500]])
+
+
+class AdminExportView(AdminAPIView):
+    """GET export/<kind>/ → CSV (ouvrable dans Excel)."""
+    KINDS = {
+        'users': ('Utilisateurs', ['ID', 'Identifiant', 'Nom', 'Email', 'Téléphone', 'Ville', 'Rôle', 'Actif', 'Inscrit le', 'Dernière connexion']),
+        'venues': ('Lieux', ['ID', 'Nom', 'Ville', 'Quartier', 'Catégorie', 'Gestionnaire', 'Statut', 'Vedette', 'Prix/jour', 'Capacité max', 'Vues']),
+        'payments': ('Paiements', ['ID', 'Utilisateur', 'Montant', 'Méthode', 'Mois', 'Transaction', 'Téléphone', 'Statut', 'Date']),
+        'reservations': ('Réservations', ['ID', 'Lieu', 'Client', 'Date événement', 'Type', 'Invités', 'Total', 'Statut', 'Créée le']),
+    }
+
+    def get(self, request, kind):
+        import csv
+        from django.http import HttpResponse
+        if kind not in self.KINDS:
+            return Response({'error': 'Export inconnu'}, status=404)
+        title, header = self.KINDS[kind]
+        if kind == 'users':
+            rows = [[u.id, u.username, _name(u), u.email, u.phone, u.city, u.role, 'oui' if u.is_active else 'non', u.date_joined.date(), u.last_login.date() if u.last_login else '']
+                    for u in User.objects.order_by('-date_joined')]
+        elif kind == 'venues':
+            rows = [[v.id, v.name, v.city, v.district, v.category.name if v.category else '', _name(v.manager), v.status, 'oui' if v.is_featured else 'non', int(v.price_per_day), v.capacity_max, v.views_count]
+                    for v in Venue.objects.select_related('category', 'manager').order_by('-created_at')]
+        elif kind == 'payments':
+            rows = [[p.id, _name(p.user), int(p.amount), p.get_method_display(), p.months, p.transaction_id, p.sender_phone, p.get_status_display(), p.created_at.date()]
+                    for p in Payment.objects.select_related('user').order_by('-created_at')]
+        else:
+            rows = [[r.id, r.venue.name, _name(r.client), r.event_date, r.event_type, r.guests_count, int(r.total_price), r.status, r.created_at.date()]
+                    for r in Reservation.objects.select_related('venue', 'client').order_by('-created_at')]
+        resp = HttpResponse(content_type='text/csv; charset=utf-8')
+        resp['Content-Disposition'] = f'attachment; filename="{kind}-{timezone.now():%Y%m%d}.csv"'
+        resp.write('﻿')  # BOM : accents corrects dans Excel
+        w = csv.writer(resp, delimiter=';')
+        w.writerow(header); w.writerows(rows)
+        return resp
+
+
+class AdminSearchView(AdminAPIView):
+    """Recherche globale (barre du haut) : utilisateurs, lieux, paiements."""
+
+    def get(self, request):
+        q = (request.query_params.get('q') or '').strip()
+        if len(q) < 2:
+            return Response([])
+        out = []
+        for u in User.objects.filter(Q(username__icontains=q) | Q(email__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q))[:5]:
+            out.append({'type': 'users', 'id': u.id, 'title': _name(u), 'sub': u.email or u.username})
+        for v in Venue.objects.filter(Q(name__icontains=q) | Q(city__icontains=q))[:5]:
+            out.append({'type': 'venues', 'id': v.id, 'title': v.name, 'sub': f"{v.city} · {v.status}"})
+        for p in Payment.objects.select_related('user').filter(Q(transaction_id__icontains=q) | Q(sender_phone__icontains=q))[:3]:
+            out.append({'type': 'payments', 'id': p.id, 'title': f"Paiement {int(p.amount)} F", 'sub': f"{_name(p.user)} · {p.transaction_id}"})
+        return Response(out)
