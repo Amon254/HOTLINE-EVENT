@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Check, X as XIcon, Download, Trash2, Image as ImageIcon, Pencil, Crown, Users as UsersIcon, Wallet, Clock } from 'lucide-react';
+import toast from 'react-hot-toast';
 import apiClient from '../../api/client';
 import { PageHead, Card, Stat, DataTable, StatusBadge, Badge, Chips, Modal, Field, Switch, Skeleton, useApi, useConfirm, act, fmt, fmtF, fmtDtTime, downloadExport, Empty } from './ui';
 
@@ -11,6 +12,10 @@ export function Payments({ jump, onChanged }) {
   const [st, setSt] = useState(jump?.f || '');
   const [rej, setRej] = useState(null); const [reason, setReason] = useState('');
   const [shot, setShot] = useState(null);
+  const openShot = async (url) => {
+    try { const r = await apiClient.get(url.replace(/^\/api/, ''), { responseType: 'blob' }); setShot(URL.createObjectURL(r.data)); }
+    catch (e) { toast.error('Capture introuvable'); }
+  };
   const [confirm, host] = useConfirm();
   const all = data || [];
   const rows = useMemo(() => all.filter((p) => !st || p.status === st), [all, st]);
@@ -24,7 +29,7 @@ export function Payments({ jump, onChanged }) {
     { key: 'amount', label: 'Montant', align: 'right', render: (p) => <div><b className="adm-num">{fmtF(p.amount)}</b><small className="adm-faint" style={{ display: 'block' }}>{p.months} mois</small></div> },
     { key: 'method_label', label: 'Moyen', render: (p) => <Badge>{p.method_label || METHOD[p.method]}</Badge> },
     { key: 'transaction_id', label: 'Transaction', render: (p) => <div style={{ fontSize: 12.5 }}><b>{p.transaction_id || '—'}</b><div className="adm-faint">{p.sender_phone}</div></div> },
-    { key: 'screenshot', label: 'Preuve', sortable: false, render: (p) => p.screenshot ? <button className="adm-btn sm" onClick={() => setShot(p.screenshot)}><ImageIcon size={13} /> Voir</button> : <span className="adm-faint">—</span> },
+    { key: 'screenshot', label: 'Preuve', sortable: false, render: (p) => p.screenshot ? <button className="adm-btn sm" onClick={() => openShot(p.screenshot)}><ImageIcon size={13} /> Voir</button> : <span className="adm-faint">—</span> },
     { key: 'status', label: 'Statut', render: (p) => <div><StatusBadge kind="payment" value={p.status} />{p.admin_note && p.status === 'rejected' && <small className="adm-faint adm-trunc" style={{ display: 'block' }} title={p.admin_note}>{p.admin_note}</small>}</div> },
     { key: 'created_at', label: 'Date', render: (p) => <span className="adm-muted">{fmtDtTime(p.created_at)}</span> },
     { key: 'a', label: '', sortable: false, align: 'right', render: (p) => (
@@ -56,7 +61,7 @@ export function Payments({ jump, onChanged }) {
             <button className="adm-btn danger" onClick={async () => { if (await act(() => apiClient.post(`/admin-panel/payments/${rej}/reject/`, { reason }), 'Paiement rejeté')) { setRej(null); done(); } }}>Rejeter</button></div>
         </Modal>
       )}
-      {shot && <Modal title="Preuve de paiement" onClose={() => setShot(null)} wide><img src={shot} alt="Capture du paiement" style={{ maxWidth: '100%', borderRadius: 10, marginTop: 10 }} /></Modal>}
+      {shot && <Modal title="Preuve de paiement" onClose={() => { URL.revokeObjectURL(shot); setShot(null); }} wide><img src={shot} alt="Capture du paiement" style={{ maxWidth: '100%', borderRadius: 10, marginTop: 10 }} /></Modal>}
       {host}
     </>
   );

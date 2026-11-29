@@ -34,7 +34,7 @@ class PaymentAdmin(admin.ModelAdmin):
 
     def screenshot_preview(self, obj):
         if obj.screenshot:
-            return format_html('<img src="{}" style="max-width:300px;border-radius:8px"/>', obj.screenshot.url)
+            return format_html('Capture enregistrée (consultable dans le tableau de bord, page Paiements)')
         return '—'
     screenshot_preview.short_description = 'Capture'
 

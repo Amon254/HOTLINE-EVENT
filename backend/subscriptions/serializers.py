@@ -34,6 +34,7 @@ class PaymentSerializer(serializers.ModelSerializer):
                   'transaction_id', 'sender_phone', 'screenshot',
                   'status', 'status_label', 'created_at', 'confirmed_at', 'admin_note']
         read_only_fields = ['amount', 'status', 'confirmed_at', 'admin_note']  # le montant est calculé côté serveur
+        extra_kwargs = {'screenshot': {'write_only': True}}  # preuve privée : jamais exposée par l'API publique
 
     def create(self, validated_data):
         user = self.context['request'].user

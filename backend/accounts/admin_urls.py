@@ -4,6 +4,7 @@ from .admin_views import (
     AdminReservationsView, AdminChartsView, AdminReviewsView,
     AdminCategoriesView, AdminPlansView, AdminUsersBulkView,
     AdminConversationsView, AdminLogsView, AdminExportView, AdminSearchView,
+    AdminPaymentScreenshotView,
 )
 
 urlpatterns = [
@@ -19,6 +20,7 @@ urlpatterns = [
     path('venues/',                                 AdminVenuesView.as_view()),
     path('venues/<int:venue_id>/',                  AdminVenuesView.as_view()),
     path('payments/',                               AdminPaymentsView.as_view()),
+    path('payments/<int:payment_id>/screenshot/',   AdminPaymentScreenshotView.as_view()),
     path('payments/<int:payment_id>/',              AdminPaymentsView.as_view()),
     path('payments/<int:payment_id>/<str:action>/', AdminPaymentsView.as_view()),
     path('reservations/',                           AdminReservationsView.as_view()),

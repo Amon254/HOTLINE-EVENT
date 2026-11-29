@@ -289,7 +289,7 @@ class AdminPaymentsView(AdminAPIView):
             'months': p.months,
             'transaction_id': p.transaction_id,
             'sender_phone': p.sender_phone,
-            'screenshot': p.screenshot.url if p.screenshot else None,
+            'screenshot': f'/api/admin-panel/payments/{p.id}/screenshot/' if p.screenshot else None,
             'status': p.status,
             'status_label': p.get_status_display(),
             'created_at': p.created_at,
@@ -685,3 +685,21 @@ class AdminSearchView(AdminAPIView):
         for p in Payment.objects.select_related('user').filter(Q(transaction_id__icontains=q) | Q(sender_phone__icontains=q))[:3]:
             out.append({'type': 'payments', 'id': p.id, 'title': f"Paiement {int(p.amount)} F", 'sub': f"{_name(p.user)} · {p.transaction_id}"})
         return Response(out)
+
+
+class AdminPaymentScreenshotView(AdminAPIView):
+    """Sert la preuve de paiement (stockage privé) aux seuls administrateurs."""
+
+    def get(self, request, payment_id):
+        import mimetypes
+        from django.http import FileResponse, Http404
+        p = Payment.objects.filter(pk=payment_id).first()
+        if not p or not p.screenshot:
+            raise Http404()
+        ctype = mimetypes.guess_type(p.screenshot.name)[0] or 'application/octet-stream'
+        if not ctype.startswith('image/'):
+            raise Http404()
+        resp = FileResponse(p.screenshot.open('rb'), content_type=ctype)
+        resp['X-Content-Type-Options'] = 'nosniff'
+        resp['Cache-Control'] = 'private, no-store'
+        return resp

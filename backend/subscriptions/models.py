@@ -1,7 +1,15 @@
 from django.db import models
+from django.conf import settings
+from django.core.files.storage import FileSystemStorage
 from accounts.models import User
 from django.utils import timezone
 from dateutil.relativedelta import relativedelta
+
+
+def private_storage():
+    """Stockage PRIVÉ (hors du dossier media servi au public) : preuves de paiement."""
+    root = getattr(settings, 'PRIVATE_MEDIA_ROOT', None) or str(settings.BASE_DIR / 'private_media')
+    return FileSystemStorage(location=root)
 
 
 class Plan(models.Model):
@@ -101,7 +109,7 @@ class Payment(models.Model):
     months = models.PositiveIntegerField(default=1)
     transaction_id = models.CharField(max_length=100, blank=True, help_text="ID de transaction fourni par l'utilisateur")
     sender_phone = models.CharField(max_length=20, blank=True, help_text="Numéro ayant effectué le paiement")
-    screenshot = models.ImageField(upload_to='payments/screenshots/', null=True, blank=True)
+    screenshot = models.ImageField(upload_to='payments/screenshots/', storage=private_storage, null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     admin_note = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
