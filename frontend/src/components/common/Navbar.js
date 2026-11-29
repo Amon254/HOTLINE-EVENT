@@ -120,7 +120,7 @@ export default function Navbar() {
               )}
 
               {/* Raccourci Pro — gestionnaires (10 000 F) et utilisateurs (5 000 F) */}
-              {!isAdmin && !isPro && (
+              {!isAdmin && user.role !== 'agent' && !isPro && (
                 <Link to="/abonnement" style={{
                   display: 'flex', alignItems: 'center', gap: 5,
                   padding: '6px 12px', borderRadius: 'var(--radius-sm)',
@@ -216,7 +216,7 @@ export default function Navbar() {
                     {[
                       ...(isAdmin ? [{ to: '/admin', icon: <Shield size={15} />, label: 'Panel Admin', admin: true }] : []),
                       { to: '/tableau-de-bord', icon: <LayoutDashboard size={15} />, label: 'Tableau de bord' },
-                      ...(user.role === 'manager' ? [{ to: '/ajouter-lieu', icon: <PlusCircle size={15} />, label: 'Ajouter un lieu' }] : []),
+                      ...(['manager', 'agent'].includes(user.role) ? [{ to: '/ajouter-lieu', icon: <PlusCircle size={15} />, label: 'Ajouter un lieu' }] : []),
                       { to: '/messages', icon: <MessageSquare size={15} />, label: 'Messages', badge: unreadMessages },
                       ...(user.role === 'manager' ? [{ to: '/abonnement', icon: <Crown size={15} />, label: isPro ? 'Mon abonnement' : 'Passer au Pro', gold: true }] : []),
                     ].map(({ to, icon, label, badge, gold, admin: adm }) => (

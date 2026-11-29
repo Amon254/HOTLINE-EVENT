@@ -5,6 +5,7 @@ class User(AbstractUser):
     ROLE_CHOICES = [
         ('client', 'Client'),
         ('manager', 'Gestionnaire de lieu'),
+        ('agent', 'Agent de la plateforme'),
         ('admin', 'Administrateur'),
     ]
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='client')

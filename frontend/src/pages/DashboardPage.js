@@ -23,7 +23,7 @@ function Pill({ status }) {
 export default function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const isManager = user?.role === 'manager';
+  const isManager = ['manager', 'agent'].includes(user?.role);
   const [tab, setTab] = useState('reservations');
   const [filter, setFilter] = useState('');
   const [venues, setVenues] = useState([]);

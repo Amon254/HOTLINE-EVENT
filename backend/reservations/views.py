@@ -10,7 +10,7 @@ class ReservationViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        if user.role == 'manager':
+        if user.role in ('manager', 'agent'):
             return Reservation.objects.filter(venue__manager=user)
         return Reservation.objects.filter(client=user)
 

@@ -368,7 +368,7 @@ export default function AddVenuePage() {
   const [spaces, setSpaces]     = useState(() => [emptySpace(true)]);
 
   useEffect(() => {
-    if (!user || user.role !== 'manager') navigate('/connexion');
+    if (!user || !['manager', 'agent'].includes(user.role)) navigate('/connexion');
     venueAPI.getCategories().then(({ data }) => {
       setCategories(Array.isArray(data) ? data : (data.results || []));
     });

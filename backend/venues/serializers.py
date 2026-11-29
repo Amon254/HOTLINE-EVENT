@@ -50,5 +50,9 @@ class VenueWriteSerializer(serializers.ModelSerializer):
         exclude = ['manager', 'status', 'views_count', 'created_at', 'updated_at']
 
     def create(self, validated_data):
-        validated_data['manager'] = self.context['request'].user
+        user = self.context['request'].user
+        validated_data['manager'] = user
+        # Lieux ajoutés par l'équipe de la plateforme : publiés directement
+        if getattr(user, 'role', '') in ('agent', 'admin'):
+            validated_data['status'] = 'active'
         return super().create(validated_data)

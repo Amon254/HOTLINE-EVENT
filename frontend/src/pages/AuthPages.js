@@ -40,7 +40,7 @@ export function LoginPage() {
     try {
       const user = await login(form.username, form.password);
       toast.success(`Bienvenue, ${user.first_name || user.username} !`);
-      navigate(user.role === 'manager' ? '/tableau-de-bord' : '/lieux');
+      navigate(['manager', 'agent'].includes(user.role) ? '/tableau-de-bord' : '/lieux');
     } catch {
       toast.error('Identifiants incorrects');
     } finally {
