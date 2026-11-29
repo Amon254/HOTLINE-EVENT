@@ -20,7 +20,8 @@ export function Overview({ stats, onRefresh, go, me }) {
   const roles = [
     { label: 'Utilisateurs', value: s.users.clients },
     { label: 'Gestionnaires', value: s.users.managers },
-    { label: 'Admins', value: Math.max(0, s.users.total - s.users.clients - s.users.managers) },
+    { label: 'Agents', value: s.users.agents || 0 },
+    { label: 'Admins', value: Math.max(0, s.users.total - s.users.clients - s.users.managers - (s.users.agents || 0)) },
   ].filter((r) => r.value > 0);
   const name = me?.first_name || me?.username || '';
   return (

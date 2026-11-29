@@ -3,7 +3,7 @@ import { Plus, Download, UserCheck, UserX, Trash2, KeyRound, Crown, Pencil, Phon
 import apiClient from '../../api/client';
 import { PageHead, Card, DataTable, Badge, Avatar, Switch, SearchBox, Chips, Modal, Field, Skeleton, useApi, useConfirm, act, fmtDt, ago, downloadExport } from './ui';
 
-const ROLE = { client: ['', 'Utilisateur'], manager: ['info', 'Gestionnaire'], admin: ['gold', 'Admin'] };
+const ROLE = { client: ['', 'Utilisateur'], manager: ['info', 'Gestionnaire'], agent: ['good', 'Agent plateforme'], admin: ['gold', 'Admin'] };
 const nm = (u) => `${u.first_name} ${u.last_name}`.trim() || u.username;
 
 export default function Users({ me, jump, onChanged }) {
@@ -57,7 +57,7 @@ export default function Users({ me, jump, onChanged }) {
       <Card>
         <div className="adm-toolbar">
           <SearchBox value={q} onChange={setQ} placeholder="Nom, email, téléphone…" />
-          <Chips value={role} onChange={setRole} options={[['', 'Tous'], ['client', 'Utilisateurs', cnt((u) => u.role === 'client')], ['manager', 'Gestionnaires', cnt((u) => u.role === 'manager')], ['admin', 'Admins', cnt((u) => u.role === 'admin')]]} />
+          <Chips value={role} onChange={setRole} options={[['', 'Tous'], ['client', 'Utilisateurs', cnt((u) => u.role === 'client')], ['manager', 'Gestionnaires', cnt((u) => u.role === 'manager')], ['agent', 'Agents', cnt((u) => u.role === 'agent')], ['admin', 'Admins', cnt((u) => u.role === 'admin')]]} />
           <Chips value={state} onChange={setState} options={[['', 'Tous statuts'], ['active', 'Actifs'], ['off', 'Suspendus', cnt((u) => !u.is_active)], ['pro', 'Pro']]} />
         </div>
         {sel.length > 0 && (
@@ -97,7 +97,7 @@ function UserModal({ user, me, onClose, onDone, confirm }) {
       <div className="adm-row"><div><Field label="Téléphone"><input className="adm-input" value={f.phone} onChange={set('phone')} /></Field></div>
         <div><Field label="Ville"><input className="adm-input" value={f.city} onChange={set('city')} /></Field></div></div>
       <Field label="Rôle"><select className="adm-select" value={f.role} onChange={set('role')} disabled={isMe} style={{ width: '100%' }}>
-        <option value="client">Utilisateur</option><option value="manager">Gestionnaire</option><option value="admin">Administrateur</option></select></Field>
+        <option value="client">Utilisateur</option><option value="manager">Gestionnaire de lieu</option><option value="agent">Agent de la plateforme (ajoute des lieux)</option><option value="admin">Administrateur</option></select></Field>
       <div className="adm-modal-foot" style={{ paddingTop: 14 }}>
         <button className="adm-btn" onClick={onClose}>Fermer</button>
         <button className="adm-btn primary" onClick={() => run(() => (isNew ? apiClient.post('/admin-panel/users/', f) : apiClient.patch(`/admin-panel/users/${user.id}/`, f)), isNew ? 'Compte créé' : 'Enregistré', true)}>{isNew ? 'Créer' : 'Enregistrer'}</button>
@@ -112,13 +112,14 @@ function UserModal({ user, me, onClose, onDone, confirm }) {
               <button className="adm-btn" disabled={pw.length < 6} onClick={() => run(() => apiClient.post(`/admin-panel/users/${user.id}/password/`, { password: pw }), 'Mot de passe modifié').then(() => setPw(''))}><KeyRound size={14} /> Changer</button>
             </div>
           </Field>
-          <Field label={`Abonnement — ${pro ? 'Pro actif' : 'plan gratuit'}`}>
+          {user.role !== 'agent' && <Field label={`Abonnement — ${pro ? 'Pro actif' : 'plan gratuit'}`}>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <select className="adm-select" style={{ width: 120 }} value={months} onChange={(e) => setMonths(+e.target.value)}>{[1, 2, 3, 6, 12].map((m) => <option key={m} value={m}>{m} mois</option>)}</select>
               <button className="adm-btn" onClick={() => run(() => apiClient.post(`/admin-panel/users/${user.id}/grant_pro/`, { months }), 'Pro accordé')}><Crown size={14} /> {pro ? 'Prolonger' : 'Offrir'} {proName.split(' (')[0]}</button>
               {pro && <button className="adm-btn danger" onClick={() => run(() => apiClient.post(`/admin-panel/users/${user.id}/revoke_pro/`, {}), 'Retour au plan gratuit')}>Révoquer</button>}
             </div>
-          </Field>
+          </Field>}
+          {user.role === 'agent' && <p className="adm-faint" style={{ fontSize: 12.5, marginTop: 14 }}>Agent de la plateforme : lieux publiés directement, sans limite de plan, aucun accès à l'administration.</p>}
           {!isMe && (
             <div style={{ marginTop: 20 }}>
               <button className="adm-btn danger" onClick={async () => { if (await confirm({ title: 'Supprimer le compte', text: `Supprimer définitivement ${nm(user)} et ses données ? Pour une simple suspension, utilisez plutôt l'interrupteur « Actif ».`, danger: true, confirmLabel: 'Supprimer' })) run(() => apiClient.delete(`/admin-panel/users/${user.id}/`), 'Compte supprimé', true); }}><Trash2 size={14} /> Supprimer le compte</button>

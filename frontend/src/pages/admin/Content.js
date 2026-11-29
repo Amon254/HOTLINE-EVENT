@@ -55,7 +55,7 @@ function VenueModal({ venue, onClose, onDone, confirm }) {
   const [f, setF] = useState({ name: venue.name, city: venue.city, district: venue.district || '', price_per_day: venue.price_per_day, capacity_max: venue.capacity_max, status: venue.status, is_featured: venue.is_featured, manager_id: venue.manager_id, category: '' });
   const catId = f.category || (cats || []).find((c) => c.name === venue.category)?.id || '';
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
-  const managers = (users || []).filter((u) => u.role === 'manager' || u.role === 'admin');
+  const managers = (users || []).filter((u) => ['manager', 'agent', 'admin'].includes(u.role));
   const save = async () => {
     const body = { ...f, is_featured: !!f.is_featured, category: catId || undefined };
     if (!body.category) delete body.category;

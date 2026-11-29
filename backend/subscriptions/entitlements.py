@@ -73,7 +73,7 @@ def effective_plan(user):
     """Plan réellement appliqué à l'utilisateur à cet instant."""
     family = family_of(user)
     if getattr(user, 'is_authenticated', False):
-        if user.is_staff or user.is_superuser or getattr(user, 'role', '') == 'admin':
+        if user.is_staff or user.is_superuser or getattr(user, 'role', '') in ('admin', 'agent'):
             return get_plan('pro')                       # l'équipe n'est jamais limitée
         sub = getattr(user, 'subscription', None)
         if sub is not None and sub.is_active and sub.plan.audience == family:

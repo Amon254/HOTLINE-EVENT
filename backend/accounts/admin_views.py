@@ -71,6 +71,7 @@ class AdminStatsView(AdminAPIView):
         new_users_week = User.objects.filter(date_joined__gte=week_ago).count()
         managers       = User.objects.filter(role='manager').count()
         clients        = User.objects.filter(role='client').count()
+        agents         = User.objects.filter(role='agent').count()
 
         # Venues
         total_venues   = Venue.objects.count()
@@ -105,7 +106,7 @@ class AdminStatsView(AdminAPIView):
         growth      = round(((users_this - users_prev) / max(users_prev, 1)) * 100, 1)
 
         return Response({
-            'users':         { 'active': User.objects.filter(is_active=True).count(), 'suspended': User.objects.filter(is_active=False).count(), 'total': total_users, 'new_week': new_users_week, 'managers': managers, 'clients': clients, 'growth': growth },
+            'users':         { 'active': User.objects.filter(is_active=True).count(), 'suspended': User.objects.filter(is_active=False).count(), 'total': total_users, 'new_week': new_users_week, 'managers': managers, 'agents': agents, 'clients': clients, 'growth': growth },
             'venues':        { 'total': total_venues, 'active': active_venues, 'pending': pending_venues },
             'reservations':  { 'total': total_res, 'pending': pending_res, 'confirmed': confirmed_res, 'revenue': int(revenue) },
             'subscriptions': { 'pro_managers': pro_managers, 'pro_clients': pro_clients, 'collected': collected, 'collected_month': collected_month, 'pro_active': pro_subs, 'pending_payments': pending_pay, 'mrr': mrr },
@@ -157,7 +158,7 @@ class AdminUsersView(AdminAPIView):
             if User.objects.filter(username__iexact=username).exists():
                 return Response({'error': 'Identifiant déjà utilisé'}, status=400)
             role = d.get('role', 'client')
-            if role not in ('client', 'manager', 'admin'):
+            if role not in ('client', 'manager', 'agent', 'admin'):
                 return Response({'error': 'Rôle invalide'}, status=400)
             u = User(username=username, email=d.get('email', ''), first_name=d.get('first_name', ''),
                      last_name=d.get('last_name', ''), phone=d.get('phone', ''), city=d.get('city', ''), role=role)
@@ -201,7 +202,7 @@ class AdminUsersView(AdminAPIView):
         if u.pk == request.user.pk and (d.get('is_active') is False or ('role' in d and d['role'] != 'admin')):
             return Response({'error': 'Vous ne pouvez pas vous suspendre ni changer votre propre rôle'}, status=400)
         if 'role' in d:
-            if d['role'] not in ('client', 'manager', 'admin'):
+            if d['role'] not in ('client', 'manager', 'agent', 'admin'):
                 return Response({'error': 'Rôle invalide'}, status=400)
             u.role = d['role']
             u.is_staff = d['role'] == 'admin' or u.is_superuser
