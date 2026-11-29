@@ -4,12 +4,25 @@ from rest_framework.response import Response
 from django.utils import timezone
 from .models import Plan, Subscription, Payment
 from .serializers import PlanSerializer, SubscriptionSerializer, PaymentSerializer
+from . import entitlements as ent
 
 
 class PlanViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Plan.objects.all().order_by('price_monthly')
     serializer_class = PlanSerializer
     permission_classes = [permissions.AllowAny]
+    pagination_class = None
+
+    def get_queryset(self):
+        for slug in ent.PLAN_DEFAULTS:                # crée les 4 plans s'ils manquent
+            ent.get_plan(slug)
+        qs = Plan.objects.all().order_by('audience', 'price_monthly')
+        audience = self.request.query_params.get('audience')
+        return qs.filter(audience=audience) if audience else qs
+
+    @action(detail=False, methods=['get'], permission_classes=[permissions.AllowAny])
+    def mine(self, request):
+        """Limites applicables à l'utilisateur courant (visiteur = plan gratuit utilisateur)."""
+        return Response(ent.entitlements(request.user))
 
 
 class SubscriptionViewSet(viewsets.GenericViewSet):
@@ -21,11 +34,8 @@ class SubscriptionViewSet(viewsets.GenericViewSet):
         try:
             sub = request.user.subscription
         except Subscription.DoesNotExist:
-            # Auto-create free plan subscription
-            free_plan, _ = Plan.objects.get_or_create(
-                slug='free',
-                defaults={'name': 'Gratuit', 'price_monthly': 0, 'max_venues': 1, 'max_photos': 5}
-            )
+            # Auto-create the free plan of the user's profile (client or manager)
+            free_plan = ent.get_plan(ent.free_slug(ent.family_of(request.user)))
             sub = Subscription.objects.create(user=request.user, plan=free_plan)
 
         # Auto-expire if needed
@@ -55,8 +65,8 @@ class PaymentViewSet(viewsets.GenericViewSet):
 
         # Mark subscription as pending until admin confirms
         sub = payment.subscription
-        if sub.plan.slug != 'pro':
-            pro_plan = Plan.objects.get(slug='pro')
+        pro_plan = ent.get_plan(ent.pro_slug(ent.family_of(request.user)))
+        if sub.plan_id != pro_plan.id:
             sub.plan = pro_plan
             sub.status = 'pending'
             sub.save()
@@ -86,7 +96,7 @@ class PaymentViewSet(viewsets.GenericViewSet):
         # Revert to free if no other confirmed payments
         sub = payment.subscription
         if not sub.payments.filter(status='confirmed').exists():
-            free_plan = Plan.objects.get(slug='free')
+            free_plan = ent.get_plan(ent.free_slug(ent.family_of(sub.user)))
             sub.plan = free_plan
             sub.status = 'active'
             sub.expires_at = None

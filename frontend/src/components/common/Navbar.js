@@ -26,7 +26,7 @@ export default function Navbar() {
           apiClient.get('/subscriptions/subscription/me/'),
         ]);
         setUnreadMessages(msgRes.data.unread || 0);
-        setIsPro(subRes.data?.plan?.slug === 'pro' && subRes.data?.is_active);
+        setIsPro(['pro', 'client_pro'].includes(subRes.data?.plan?.slug) && subRes.data?.is_active);
       } catch (_) {}
     };
     fetchBadges();
@@ -119,8 +119,8 @@ export default function Navbar() {
                 </Link>
               )}
 
-              {/* Pro shortcut — managers only */}
-              {user.role === 'manager' && !isPro && (
+              {/* Raccourci Pro — gestionnaires (10 000 F) et utilisateurs (5 000 F) */}
+              {!isAdmin && !isPro && (
                 <Link to="/abonnement" style={{
                   display: 'flex', alignItems: 'center', gap: 5,
                   padding: '6px 12px', borderRadius: 'var(--radius-sm)',

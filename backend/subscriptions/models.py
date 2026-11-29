@@ -6,22 +6,37 @@ from dateutil.relativedelta import relativedelta
 
 class Plan(models.Model):
     PLAN_CHOICES = [
-        ('free', 'Gratuit'),
+        ('free', 'Gratuit gestionnaire'),
         ('pro', 'Pro Gestionnaire'),
+        ('client_free', 'Gratuit utilisateur'),
+        ('client_pro', 'Pro Utilisateur'),
     ]
+    AUDIENCE_CHOICES = [('manager', 'Gestionnaire'), ('client', 'Utilisateur')]
+
     name = models.CharField(max_length=50)
     slug = models.CharField(max_length=20, unique=True, choices=PLAN_CHOICES)
+    audience = models.CharField(max_length=10, choices=AUDIENCE_CHOICES, default='manager')
     price_monthly = models.DecimalField(max_digits=10, decimal_places=0, default=0)
+
+    # Gestionnaires
     max_venues = models.PositiveIntegerField(default=1)
     max_photos = models.PositiveIntegerField(default=5)
     max_videos = models.PositiveIntegerField(default=0)
+    max_spaces_per_venue = models.PositiveIntegerField(default=2)
     has_analytics = models.BooleanField(default=False)
     has_priority_listing = models.BooleanField(default=False)
     has_messaging = models.BooleanField(default=True)
+
+    # Utilisateurs (null = illimité)
+    max_contacts_per_month = models.PositiveIntegerField(null=True, blank=True)
+    max_favorites = models.PositiveIntegerField(null=True, blank=True)
+    max_compare = models.PositiveIntegerField(default=4)
+    has_priority_requests = models.BooleanField(default=False)
+
     description = models.TextField(blank=True)
 
     def __str__(self):
-        return self.name
+        return f"{self.name} ({self.get_audience_display()})"
 
 
 class Subscription(models.Model):

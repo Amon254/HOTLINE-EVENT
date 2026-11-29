@@ -30,10 +30,10 @@ class ConversationSerializer(serializers.ModelSerializer):
             'id', 'venue', 'venue_detail',
             'client', 'client_detail',
             'manager', 'manager_detail',
-            'last_message', 'unread_count',
+            'last_message', 'unread_count', 'is_priority',
             'created_at', 'updated_at',
         ]
-        read_only_fields = ['client', 'manager', 'created_at', 'updated_at']
+        read_only_fields = ['client', 'manager', 'is_priority', 'created_at', 'updated_at']
 
     def get_last_message(self, obj):
         msg = obj.last_message

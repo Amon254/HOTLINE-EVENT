@@ -8,7 +8,6 @@ import '../styles/premium.css';
 
 const RECIPIENT_NUMBER = '+225 07 57 04 13 68';
 const RECIPIENT_RAW = '+2250757041368';
-const MONTHLY_PRICE = 10000;
 const fmt = (n) => new Intl.NumberFormat('fr-CI').format(n);
 
 /* Logos officiels : fichiers placés dans frontend/public/ (ou public/logos/)
@@ -38,14 +37,38 @@ const OPERATORS = [
 ];
 const DURATIONS = [1, 3, 6, 12];
 
-const FEATURES = [
-  ['Lieux illimités', '1 lieu'],
-  ['Photos et vidéos étendues', 'Photos limitées'],
-  ['Mise en avant (vedette)', null],
-  ['Statistiques détaillées', null],
-  ['Badge « Pro » sur vos fiches', null],
-  ['Support prioritaire', 'Support email'],
-];
+/* Offres : gestionnaires d'espaces (10 000 F) et utilisateurs (5 000 F).
+   Chaque ligne = [avantage Pro, limite du plan gratuit (null = non inclus)]. */
+const COPY = {
+  manager: {
+    planName: 'Pro Gestionnaire', price: 10000, pill: 'Event Pro · Pro Gestionnaire',
+    title: 'Gérez vos espaces', accent: 'en professionnel',
+    intro: "Un abonnement simple, payable par mobile money, pour développer la visibilité de vos lieux en Côte d'Ivoire.",
+    freeNote: 'Le plan gratuit reste disponible sans limite de durée.',
+    features: [
+      ['Lieux illimités', '1 lieu'],
+      ['Salles et espaces illimités par lieu', '2 salles par lieu'],
+      ['Photos et vidéos étendues', 'Photos limitées'],
+      ['Mise en avant (vedette)', null],
+      ['Statistiques détaillées', null],
+      ['Badge « Pro » sur vos fiches', null],
+    ],
+  },
+  client: {
+    planName: 'Pro Utilisateur', price: 5000, pill: 'Event Pro · Pro Utilisateur',
+    title: 'Trouvez votre lieu', accent: 'sans limite',
+    intro: "Contactez autant de gestionnaires que vous voulez, gardez tous vos favoris et faites passer vos demandes en priorité.",
+    freeNote: "Le plan gratuit reste disponible : parcourir tous les lieux, 3 contacts par mois, 5 favoris.",
+    features: [
+      ['Contacts illimités avec les gestionnaires', '3 contacts par mois'],
+      ['Favoris illimités', '5 favoris'],
+      ['Comparaison de 4 lieux', 'Comparaison de 2 lieux'],
+      ['Demandes traitées en priorité', null],
+      ['Badge « Pro » sur votre profil', null],
+    ],
+  },
+};
+const PRO_SLUGS = ['pro', 'client_pro'];
 
 const FAQ = [
   ['Combien de temps pour l\'activation ?', 'Votre paiement est vérifié manuellement par notre équipe, sous 24 heures ouvrables. Vous voyez son statut dans l\'historique ci-dessous.'],
@@ -60,6 +83,9 @@ const STATUS = {
 
 export default function SubscriptionPage() {
   const { user } = useAuth();
+  const copy = user?.role === 'client' ? COPY.client : COPY.manager;
+  const MONTHLY_PRICE = copy.price;
+  const FEATURES = copy.features;
   const navigate = useNavigate();
   const fileRef = useRef(null);
   const formRef = useRef(null);
@@ -121,7 +147,7 @@ export default function SubscriptionPage() {
     } finally { setSending(false); }
   };
 
-  const isPro = subscription?.plan?.slug === 'pro' && subscription?.is_active;
+  const isPro = PRO_SLUGS.includes(subscription?.plan?.slug) && subscription?.is_active;
   const goForm = () => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   if (loading) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh' }}><div className="spinner" /></div>;
@@ -130,10 +156,10 @@ export default function SubscriptionPage() {
     <div className="ph-page">
       <section className="ph-sub-hero">
         <div className="ph-wrap">
-          <span className="ph-pill ph-pill--gold" style={{ marginBottom: 14 }}><Crown size={12} /> Event Pro</span>
-          <h1 className="ph-serif" style={{ fontSize: 'clamp(1.8rem, 7vw, 3rem)', margin: '10px 0', lineHeight: 1.1 }}>Gérez vos espaces <em style={{ color: '#C9A84C' }}>en professionnel</em></h1>
+          <span className="ph-pill ph-pill--gold" style={{ marginBottom: 14 }}><Crown size={12} /> {copy.pill}</span>
+          <h1 className="ph-serif" style={{ fontSize: 'clamp(1.8rem, 7vw, 3rem)', margin: '10px 0', lineHeight: 1.1 }}>{copy.title} <em style={{ color: '#C9A84C' }}>{copy.accent}</em></h1>
           <p style={{ color: 'rgba(255,255,255,.82)', maxWidth: 520, margin: '0 auto', lineHeight: 1.6 }}>
-            Un abonnement simple, payable par mobile money, pour développer la visibilité de vos lieux en Côte d'Ivoire.
+            {copy.intro}
           </p>
         </div>
       </section>
@@ -149,10 +175,11 @@ export default function SubscriptionPage() {
               </li>
             ))}</ul>
             <div className="ph-pill ph-pill--grey">{isPro ? 'Plan précédent' : 'Votre plan actuel'}</div>
+            <p className="ph-muted" style={{ fontSize: 12, margin: '10px 0 0', lineHeight: 1.5 }}>{copy.freeNote}</p>
           </div>
 
           <div className="ph-card ph-plan ph-plan--pro">
-            <span className="ph-eyebrow" style={{ color: '#C9A84C' }}>Pro Gestionnaire</span>
+            <span className="ph-eyebrow" style={{ color: '#C9A84C' }}>{copy.planName}</span>
             <div className="ph-serif" style={{ fontSize: 34, fontWeight: 700 }}>{fmt(MONTHLY_PRICE)} <small style={{ fontSize: 14, opacity: .75 }}>FCFA / mois</small></div>
             <ul>{FEATURES.map(([pro], i) => <li key={i}><Check size={16} color="#C9A84C" />{pro}</li>)}</ul>
             {isPro ? (

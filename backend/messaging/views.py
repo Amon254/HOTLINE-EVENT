@@ -5,6 +5,7 @@ from django.db.models import Q
 from .models import Conversation, Message
 from .serializers import ConversationSerializer, MessageSerializer
 from venues.models import Venue
+from subscriptions import entitlements as ent
 
 
 class ConversationViewSet(viewsets.ModelViewSet):
@@ -16,7 +17,7 @@ class ConversationViewSet(viewsets.ModelViewSet):
         user = self.request.user
         return Conversation.objects.filter(
             Q(client=user) | Q(manager=user)
-        ).select_related('venue', 'client', 'manager').prefetch_related('messages')
+        ).select_related('venue', 'client', 'manager').prefetch_related('messages').order_by('-is_priority', '-updated_at')
 
     def create(self, request, *args, **kwargs):
         """Start or retrieve a conversation with a venue manager."""
@@ -32,11 +33,24 @@ class ConversationViewSet(viewsets.ModelViewSet):
         if request.user == venue.manager:
             return Response({'error': 'Vous ne pouvez pas vous écrire à vous-même'}, status=400)
 
+        # Nouvelle conversation = 1 « contact » : quota mensuel du plan gratuit
+        is_new = not Conversation.objects.filter(venue=venue, client=request.user).exists()
+        if is_new:
+            allowed, info = ent.check_contact(request.user)
+            if not allowed:
+                return Response({
+                    'code': 'contact_limit',
+                    'error': f"Vous avez utilisé vos {info['limit']} contacts gratuits de ce mois-ci. "
+                             "Passez Pro pour contacter autant de gestionnaires que vous voulez.",
+                    'limit': info['limit'], 'used': info['used'],
+                }, status=403)
+
         # Get or create conversation
         conversation, created = Conversation.objects.get_or_create(
             venue=venue,
             client=request.user,
-            defaults={'manager': venue.manager}
+            defaults={'manager': venue.manager,
+                      'is_priority': ent.effective_plan(request.user).has_priority_requests}
         )
 
         # If first message included, save it

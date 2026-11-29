@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { MessageSquare, X, Send } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { messagingAPI } from '../../api/messagingAPI';
+import useEntitlements, { showUpgrade } from '../../hooks/useEntitlements';
 import toast from 'react-hot-toast';
 
 export default function ContactManagerButton({ venue }) {
   const { user } = useAuth();
+  const ent = useEntitlements();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
@@ -27,11 +29,18 @@ export default function ContactManagerButton({ venue }) {
     try {
       const { data } = await messagingAPI.startConversation(venue.id, message.trim());
       toast.success('Message envoyé !');
+      ent.refresh();
       setOpen(false);
       setMessage('');
       navigate(`/messages?conv=${data.id}`);
-    } catch {
-      toast.error('Erreur lors de l\'envoi');
+    } catch (err) {
+      if (err.response?.status === 403 && err.response?.data?.code === 'contact_limit') {
+        setOpen(false);
+        ent.refresh();
+        showUpgrade(err.response.data.error, navigate);
+      } else {
+        toast.error(err.response?.data?.error || 'Erreur lors de l\'envoi');
+      }
     } finally {
       setSending(false);
     }
@@ -72,6 +81,12 @@ export default function ContactManagerButton({ venue }) {
                 <X size={20} color="var(--text-muted)" />
               </button>
             </div>
+
+            {user?.role === 'client' && ent.limits.max_contacts_per_month != null && (
+              <div style={{ background: '#F5F5F5', borderRadius: 10, padding: '8px 12px', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 14 }}>
+                Plan gratuit : <b>{Math.max(0, ent.limits.max_contacts_per_month - ent.usage.contacts_this_month)}</b> contact(s) restant(s) ce mois-ci sur {ent.limits.max_contacts_per_month}.
+              </div>
+            )}
 
             {/* Quick message suggestions */}
             <div style={{ marginBottom: 14 }}>

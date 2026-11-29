@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { venueAPI } from '../api/venues';
 import { useAuth } from '../context/AuthContext';
+import useEntitlements, { showUpgrade } from '../hooks/useEntitlements';
 import toast from 'react-hot-toast';
 import { spaceAPI } from '../api/spaces';
 import SpacesEditor, { emptySpace, validateSpaces, summarizeSpaces } from '../components/venue/SpacesEditor';
@@ -339,6 +340,7 @@ function VideoManager({ videos, onAdd, onRemove }) {
 /* ─── PAGE PRINCIPALE ────────────────────────────────────────────────────── */
 export default function AddVenuePage() {
   const { user } = useAuth();
+  const ent = useEntitlements();
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -663,7 +665,7 @@ export default function AddVenuePage() {
                 <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 20 }}>
                   Décrivez chaque espace réservable de votre lieu : prix, capacité, caractéristiques et photos.
                 </p>
-                <SpacesEditor spaces={spaces} onChange={setSpaces} />
+                <SpacesEditor spaces={spaces} onChange={setSpaces} maxSpaces={ent.loaded && ent.audience === 'manager' ? ent.limits.max_spaces_per_venue : null} onLimit={() => showUpgrade(`Plan gratuit : ${ent.limits.max_spaces_per_venue} espaces par lieu. Passez Pro pour en ajouter autant que vous voulez.`, navigate)} />
               </div>
             )}
 

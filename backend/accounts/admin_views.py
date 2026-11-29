@@ -45,9 +45,9 @@ class AdminStatsView(APIView):
         revenue        = Reservation.objects.filter(status='confirmed').aggregate(t=Sum('total_price'))['t'] or 0
 
         # Subscriptions
-        pro_subs    = Subscription.objects.filter(plan__slug='pro', status='active').count()
+        pro_subs    = Subscription.objects.filter(plan__slug__in=['pro', 'client_pro'], status='active').count()
         pending_pay = Payment.objects.filter(status='pending').count()
-        mrr         = pro_subs * 10000
+        mrr         = int(Subscription.objects.filter(plan__slug__in=['pro', 'client_pro'], status='active').aggregate(t=Sum('plan__price_monthly'))['t'] or 0)
 
         # Messages
         total_conv  = Conversation.objects.count()
@@ -414,7 +414,7 @@ class AdminChartsView(APIView):
         # ── Abonnements Pro par mois
         subs_by_month = (
             Subscription.objects
-            .filter(started_at__gte=now - timedelta(days=365), plan__slug='pro')
+            .filter(started_at__gte=now - timedelta(days=365), plan__slug__in=['pro', 'client_pro'])
             .annotate(month=TruncMonth('started_at'))
             .values('month')
             .annotate(total=Count('id'))
@@ -482,14 +482,16 @@ class AdminChartsView(APIView):
         for i in range(11, -1, -1):
             month_start = (now.replace(day=1) - timedelta(days=i*30)).replace(day=1)
             month_end = (month_start + timedelta(days=32)).replace(day=1)
-            active = Subscription.objects.filter(
-                plan__slug='pro', status='active',
+            active_qs = Subscription.objects.filter(
+                plan__slug__in=['pro', 'client_pro'], status='active',
                 started_at__lt=month_end,
-            ).filter(Q(expires_at__gte=month_start) | Q(expires_at__isnull=True)).count()
+            ).filter(Q(expires_at__gte=month_start) | Q(expires_at__isnull=True))
+            active = active_qs.count()
+            month_mrr = int(active_qs.aggregate(t=Sum('plan__price_monthly'))['t'] or 0)
             mrr_by_month.append({
                 'month': month_start.strftime('%Y-%m'),
                 'label': month_start.strftime('%b %Y'),
-                'mrr': active * 10000,
+                'mrr': month_mrr,
                 'subscribers': active,
             })
 

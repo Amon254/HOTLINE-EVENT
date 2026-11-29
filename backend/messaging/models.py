@@ -8,6 +8,7 @@ class Conversation(models.Model):
     venue = models.ForeignKey(Venue, on_delete=models.CASCADE, related_name='conversations')
     client = models.ForeignKey(User, on_delete=models.CASCADE, related_name='conversations_as_client')
     manager = models.ForeignKey(User, on_delete=models.CASCADE, related_name='conversations_as_manager')
+    is_priority = models.BooleanField(default=False, help_text="Demande d'un abonné Pro Utilisateur")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

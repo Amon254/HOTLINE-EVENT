@@ -5,7 +5,8 @@ from .models import Plan, Subscription, Payment
 
 @admin.register(Plan)
 class PlanAdmin(admin.ModelAdmin):
-    list_display = ['name', 'slug', 'price_monthly', 'max_venues', 'max_photos', 'has_analytics']
+    list_display = ['name', 'slug', 'audience', 'price_monthly', 'max_venues', 'max_spaces_per_venue', 'max_contacts_per_month', 'max_favorites', 'max_compare']
+    list_filter = ['audience']
     list_editable = ['price_monthly']
 
 
@@ -40,7 +41,7 @@ class PaymentAdmin(admin.ModelAdmin):
     def actions_display(self, obj):
         if obj.status == 'pending':
             return format_html(
-                '<a href="/admin/subscriptions/payment/{}/change/" style="background:#1B6B4A;color:#fff;padding:3px 8px;border-radius:4px;font-size:11px;">Examiner</a>',
+                '<a href="/admin/subscriptions/payment/{}/change/" style="background:#111111;color:#fff;padding:3px 8px;border-radius:4px;font-size:11px;">Examiner</a>',
                 obj.pk
             )
         return obj.get_status_display()

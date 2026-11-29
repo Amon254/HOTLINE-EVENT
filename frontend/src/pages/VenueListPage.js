@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, X, Heart, MapPin, Users, Star, Map as MapIcon, Crown, GitCompare, MessageCircle, ChevronLeft, ChevronRight, Wifi, ParkingCircle, ChefHat, Wind, Zap, Mic } from 'lucide-react';
+import useEntitlements, { showUpgrade } from '../hooks/useEntitlements';
 import { venueAPI } from '../api/venues';
 import '../styles/premium.css';
 
@@ -79,6 +80,8 @@ export default function VenueListPage() {
   const [sheet, setSheet] = useState(false);
   const [draft, setDraft] = useState(filters);
   const [searchText, setSearchText] = useState(filters.search || '');
+  const navigate = useNavigate();
+  const ent = useEntitlements();
   const [favs, setFavs] = useState(() => readLS('favorites'));
   const [compare, setCompare] = useState(() => readLS('compareList'));
   const topRef = useRef(null);
@@ -112,12 +115,23 @@ export default function VenueListPage() {
   }, [qs]); // eslint-disable-line
 
   const toggleFav = (v) => {
+    const maxFav = ent.limits.max_favorites;
+    if (!favs.includes(v.id) && maxFav != null && favs.length >= maxFav) {
+      showUpgrade(`Plan gratuit : ${maxFav} favoris maximum. Passez Pro pour en ajouter autant que vous voulez.`, navigate);
+      return;
+    }
     const next = favs.includes(v.id) ? favs.filter((i) => i !== v.id) : [...favs, v.id];
     setFavs(next); try { localStorage.setItem('favorites', JSON.stringify(next)); } catch (_) {}
   };
   const toggleCompare = (v) => {
     const has = compare.find((c) => c.id === v.id);
-    const next = has ? compare.filter((c) => c.id !== v.id) : [...compare.slice(-1), { id: v.id, slug: v.slug, name: v.name, price_per_day: v.price_per_day }];
+    const cap = ent.limits.max_compare || 2;
+    if (!has && compare.length >= cap && !ent.is_pro) {
+      showUpgrade(`Plan gratuit : comparaison de ${cap} lieux. Avec le Pro, comparez jusqu'à 4 lieux.`, navigate);
+      return;
+    }
+    const entry = { id: v.id, slug: v.slug, name: v.name, price_per_day: v.price_per_day };
+    const next = has ? compare.filter((c) => c.id !== v.id) : [...compare.slice(-(cap - 1)), entry];
     setCompare(next); try { localStorage.setItem('compareList', JSON.stringify(next)); } catch (_) {}
   };
 

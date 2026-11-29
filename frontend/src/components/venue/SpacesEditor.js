@@ -97,15 +97,20 @@ function Photos({ space, onChange }) {
   );
 }
 
-export default function SpacesEditor({ spaces, onChange }) {
+export default function SpacesEditor({ spaces, onChange, maxSpaces = null, onLimit }) {
   const set = (i, patch) => onChange(spaces.map((s, k) => (k === i ? { ...s, ...patch } : s)));
-  const add = (preset) => onChange([...spaces.map((s) => ({ ...s, open: false })), emptySpace(true, preset)]);
+  const full = maxSpaces != null && spaces.length >= maxSpaces;
+  const add = (preset) => {
+    if (full) { if (onLimit) onLimit(); return; }
+    onChange([...spaces.map((s) => ({ ...s, open: false })), emptySpace(true, preset)]);
+  };
   const remove = (i) => {
     if (spaces.length === 1) return;
     if (!window.confirm(`Supprimer « ${spaces[i].name || 'cet espace'} » ?`)) return;
     onChange(spaces.filter((_, k) => k !== i));
   };
   const duplicate = (i) => {
+    if (full) { if (onLimit) onLimit(); return; }
     const s = spaces[i];
     const copy = emptySpace(true, { ...s, name: s.name ? `${s.name} (copie)` : '', photos: [], coverIndex: 0, amenities: [...s.amenities] });
     onChange([...spaces.slice(0, i + 1).map((x) => ({ ...x, open: false })), copy, ...spaces.slice(i + 1)]);
@@ -121,6 +126,9 @@ export default function SpacesEditor({ spaces, onChange }) {
       <div style={{ background: '#F2F2F2', border: '1px solid #D9D9D9', borderRadius: 12, padding: '12px 14px', fontSize: 13, color: 'var(--brand-green)', marginBottom: 16, lineHeight: 1.55 }}>
         Un lieu peut proposer <b>plusieurs espaces</b> (grande salle, jardin, rooftop, salon VIP…). Ajoutez chacun avec son
         <b> prix</b>, ses <b>caractéristiques</b> et ses <b>photos</b> : les clients choisiront l'espace à réserver.
+        {maxSpaces != null && maxSpaces < 999 && (
+          <div style={{ marginTop: 6, fontWeight: 600 }}>Plan gratuit : {spaces.length} / {maxSpaces} espaces. Le Pro les rend illimités.</div>
+        )}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

@@ -1,9 +1,11 @@
 from django.db.models import Q
 from rest_framework import viewsets, permissions
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from .models import VenueSpace, VenueSpaceImage
 from .serializers import SpaceSerializer, SpaceImageSerializer, can_manage
+from subscriptions import entitlements as ent
 
 MAX_IMAGES_PER_SPACE = 10
 
@@ -41,6 +43,15 @@ class SpaceViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         venue = serializer.validated_data['venue']
+        # Limite du plan du gestionnaire propriétaire du lieu (gratuit : 2 salles par lieu)
+        plan = ent.effective_plan(venue.manager)
+        if venue.spaces.count() >= plan.max_spaces_per_venue:
+            raise PermissionDenied({
+                'code': 'space_limit',
+                'error': f"Le plan {plan.name} est limité à {plan.max_spaces_per_venue} espaces par lieu. "
+                         "Passez Pro pour ajouter autant de salles que vous voulez.",
+                'limit': plan.max_spaces_per_venue,
+            })
         if 'order' not in serializer.validated_data:
             serializer.save(order=venue.spaces.count())
         else:
