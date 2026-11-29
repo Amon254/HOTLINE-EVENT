@@ -1,4 +1,5 @@
 from rest_framework import viewsets, permissions, status
+from accounts.security import valid_image as _valid_image
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
@@ -7,6 +8,13 @@ from .models import Venue, VenueCategory, VenueImage
 from .serializers import (VenueListSerializer, VenueDetailSerializer,
                            VenueWriteSerializer, VenueCategorySerializer, VenueImageSerializer)
 from .filters import VenueFilter
+
+class CanCreateVenue(permissions.BasePermission):
+    """Seuls gestionnaires, agents de la plateforme et admins peuvent créer un lieu."""
+    def has_permission(self, request, view):
+        u = request.user
+        return bool(u and u.is_authenticated and (u.is_staff or getattr(u, 'role', '') in ('manager', 'agent', 'admin')))
+
 
 class IsManagerOrReadOnly(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
@@ -32,7 +40,7 @@ class VenueViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action in ['create']:
-            return [permissions.IsAuthenticated()]
+            return [CanCreateVenue()]
         if self.action in ['update', 'partial_update', 'destroy']:
             return [permissions.IsAuthenticated(), IsManagerOrReadOnly()]
         return [permissions.AllowAny()]
@@ -64,6 +72,8 @@ class VenueViewSet(viewsets.ModelViewSet):
         image = request.FILES.get('image')
         if not image:
             return Response({'error': 'Image requise'}, status=400)
+        if not _valid_image(image):
+            return Response({'error': 'Image invalide (JPG, PNG ou WebP, 8 Mo max)'}, status=400)
         vi = VenueImage.objects.create(venue=venue, image=image, caption=request.data.get('caption',''))
         return Response(VenueImageSerializer(vi).data, status=201)
 

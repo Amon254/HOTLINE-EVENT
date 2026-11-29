@@ -1,4 +1,5 @@
 from django.db.models import Q
+from accounts.security import valid_image as _valid_image
 from rest_framework import viewsets, permissions
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.decorators import action
@@ -65,6 +66,8 @@ class SpaceViewSet(viewsets.ModelViewSet):
         image = request.FILES.get('image')
         if not image:
             return Response({'error': 'Image requise'}, status=400)
+        if image and not _valid_image(image):
+            return Response({'error': 'Image invalide (JPG, PNG ou WebP, 8 Mo max)'}, status=400)
         count = VenueSpaceImage.objects.filter(space=space).count()
         if count >= MAX_IMAGES_PER_SPACE:
             return Response({'error': f'Maximum {MAX_IMAGES_PER_SPACE} photos par espace'}, status=400)

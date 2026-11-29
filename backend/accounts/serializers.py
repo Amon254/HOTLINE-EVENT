@@ -5,7 +5,7 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'phone', 'city', 'avatar']
-        read_only_fields = ['id']
+        read_only_fields = ['id', 'role']
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
@@ -14,6 +14,11 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['username', 'email', 'first_name', 'last_name', 'password', 'password2', 'role', 'phone', 'city']
+
+    def validate_role(self, value):
+        if value not in ('client', 'manager'):
+            raise serializers.ValidationError('Rôle non autorisé.')
+        return value
 
     def validate(self, data):
         if data['password'] != data['password2']:
