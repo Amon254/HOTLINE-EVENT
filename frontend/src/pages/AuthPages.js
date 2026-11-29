@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Eye, EyeOff, Mail, MessageCircle, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import apiClient from '../api/client';
 import Logo from '../components/common/Logo';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
+
+const ADMIN_WHATSAPP = '2250757041368';
 
 function AuthLayout({ title, subtitle, children, switchText, switchLink, switchLabel }) {
   return (
@@ -33,6 +36,7 @@ export function LoginPage() {
   const [form, setForm] = useState({ username: '', password: '' });
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [tooMany, setTooMany] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -41,8 +45,9 @@ export function LoginPage() {
       const user = await login(form.username, form.password);
       toast.success(`Bienvenue, ${user.first_name || user.username} !`);
       navigate(['manager', 'agent'].includes(user.role) ? '/tableau-de-bord' : '/lieux');
-    } catch {
-      toast.error('Identifiants incorrects');
+    } catch (err) {
+      if (err?.response?.status === 429) { setTooMany(true); }
+      else { toast.error('Identifiants incorrects'); }
     } finally {
       setLoading(false);
     }
@@ -51,6 +56,18 @@ export function LoginPage() {
   return (
     <AuthLayout title="Connexion" subtitle="Connectez-vous à votre compte"
       switchText="Pas encore de compte ?" switchLink="/inscription" switchLabel="S'inscrire gratuitement">
+      {tooMany && (
+        <div role="alert" style={{ border: '1.5px solid #E0B24A', background: '#FFF8E6', borderRadius: 12, padding: 16, marginBottom: 18 }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', fontWeight: 700, marginBottom: 6 }}><ShieldAlert size={18} color="#B7791F" /> Trop d'échecs de connexion</div>
+          <p style={{ margin: '0 0 12px', fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+            Pour protéger votre compte, choisissez un nouveau mot de passe. Votre compte n'est pas bloqué.
+          </p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Link to={`/mot-de-passe-oublie?id=${encodeURIComponent(form.username)}`} className="btn btn-primary btn-sm"><Mail size={14} /> Recevoir un lien par email</Link>
+            <a href={`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent('Bonjour, je n\'arrive plus à me connecter à Event Pro International (identifiant : ' + form.username + ').')}`} target="_blank" rel="noreferrer" className="btn btn-sm"><MessageCircle size={14} /> Contacter l'administrateur</a>
+          </div>
+        </div>
+      )}
       <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label className="form-label">Nom d'utilisateur</label>
@@ -65,6 +82,9 @@ export function LoginPage() {
           <button type="button" onClick={() => setShowPwd(!showPwd)} style={{ position: 'absolute', right: 12, bottom: 10, background: 'none', border: 'none', cursor: 'pointer' }}>
             {showPwd ? <EyeOff size={16} color="var(--text-muted)" /> : <Eye size={16} color="var(--text-muted)" />}
           </button>
+        </div>
+        <div style={{ textAlign: 'right', marginTop: -6, marginBottom: 6 }}>
+          <Link to="/mot-de-passe-oublie" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Mot de passe oublié ?</Link>
         </div>
         <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%', justifyContent: 'center', marginTop: 8 }} disabled={loading}>
           {loading ? 'Connexion…' : 'Se connecter'}
@@ -105,7 +125,7 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthLayout title="Créer un compte" subtitle="Rejoignez la communauté Event Pro International"
+    <AuthLayout title="Créer un compte" subtitle="Rejoignez la communauté EventHotline"
       switchText="Déjà un compte ?" switchLink="/connexion" switchLabel="Se connecter">
       <form onSubmit={handleSubmit}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
@@ -145,7 +165,7 @@ export function RegisterPage() {
               <button key={value} type="button" onClick={() => upd('role', value)} style={{
                 flex: 1, padding: '10px 16px', borderRadius: 'var(--radius-sm)',
                 border: `2px solid ${form.role === value ? 'var(--brand-green)' : 'var(--border)'}`,
-                background: form.role === value ? '#F2F2F2' : 'var(--white)',
+                background: form.role === value ? '#E8F5EE' : 'var(--white)',
                 color: form.role === value ? 'var(--brand-green)' : 'var(--text-secondary)',
                 fontWeight: form.role === value ? 600 : 400, fontSize: 13, cursor: 'pointer', transition: 'all 0.15s'
               }}>
@@ -166,6 +186,110 @@ export function RegisterPage() {
         </div>
         <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%', justifyContent: 'center', marginTop: 4 }} disabled={loading}>
           {loading ? 'Création…' : 'Créer mon compte'}
+        </button>
+      </form>
+    </AuthLayout>
+  );
+}
+
+
+/* ───────── Mot de passe oublié : demande du lien ───────── */
+export function ForgotPasswordPage() {
+  const [params] = useSearchParams();
+  const [ident, setIdent] = useState(params.get('id') || '');
+  const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try { await apiClient.post('/auth/password-reset/', { identifier: ident }); setSent(true); }
+    catch (err) { toast.error(err?.response?.data?.detail || 'Une erreur est survenue, réessayez.'); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <AuthLayout title="Mot de passe oublié" subtitle="Nous vous envoyons un lien pour en choisir un nouveau"
+      switchText="Vous vous souvenez de votre mot de passe ?" switchLink="/connexion" switchLabel="Se connecter">
+      {sent ? (
+        <div role="status" style={{ textAlign: 'center' }}>
+          <CheckCircle2 size={40} color="#1F9D3A" style={{ marginBottom: 10 }} />
+          <h3 style={{ margin: '0 0 8px' }}>Vérifiez vos emails</h3>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.55 }}>
+            Si un compte correspond, un lien de réinitialisation vient d'être envoyé. Il est valable 30 minutes. Pensez à regarder dans vos courriers indésirables.
+          </p>
+        </div>
+      ) : (
+        <form onSubmit={submit}>
+          <div className="form-group">
+            <label className="form-label">Identifiant ou email</label>
+            <input className="input" placeholder="Votre identifiant ou votre email" value={ident} onChange={(e) => setIdent(e.target.value)} required autoFocus />
+          </div>
+          <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%', justifyContent: 'center' }} disabled={loading}>
+            {loading ? 'Envoi…' : 'Recevoir le lien par email'}
+          </button>
+        </form>
+      )}
+      <div style={{ borderTop: '1px solid var(--border)', marginTop: 22, paddingTop: 16, textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
+        Plus d'accès à votre email ?{' '}
+        <a href={`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent('Bonjour, je souhaite réinitialiser mon mot de passe Event Pro International (identifiant : ' + ident + ').')}`} target="_blank" rel="noreferrer" style={{ fontWeight: 600 }}>
+          Contacter l'administrateur
+        </a>
+      </div>
+    </AuthLayout>
+  );
+}
+
+/* ───────── Choix du nouveau mot de passe (lien reçu par email) ───────── */
+export function ResetPasswordPage() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const uid = params.get('uid'), token = params.get('token');
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (pw !== pw2) { toast.error('Les mots de passe ne correspondent pas.'); return; }
+    setLoading(true);
+    try {
+      await apiClient.post('/auth/password-reset/confirm/', { uid, token, password: pw, password2: pw2 });
+      toast.success('Mot de passe modifié. Connectez-vous.');
+      navigate('/connexion');
+    } catch (err) {
+      if (err?.response?.data?.code === 'invalid_link') setExpired(true);
+      else toast.error(err?.response?.data?.detail || 'Une erreur est survenue, réessayez.');
+    } finally { setLoading(false); }
+  };
+
+  if (!uid || !token || expired) {
+    return (
+      <AuthLayout title="Lien invalide" subtitle="Ce lien a expiré ou a déjà été utilisé"
+        switchText="Besoin d'aide ?" switchLink="/connexion" switchLabel="Retour à la connexion">
+        <Link to="/mot-de-passe-oublie" className="btn btn-primary btn-lg" style={{ width: '100%', justifyContent: 'center' }}>Demander un nouveau lien</Link>
+      </AuthLayout>
+    );
+  }
+  return (
+    <AuthLayout title="Nouveau mot de passe" subtitle="Choisissez un mot de passe d'au moins 8 caractères"
+      switchText="Vous y êtes arrivé ?" switchLink="/connexion" switchLabel="Se connecter">
+      <form onSubmit={submit}>
+        <div className="form-group" style={{ position: 'relative' }}>
+          <label className="form-label">Nouveau mot de passe</label>
+          <input className="input" type={show ? 'text' : 'password'} minLength={8} style={{ paddingRight: 44 }} value={pw} onChange={(e) => setPw(e.target.value)} required autoFocus />
+          <button type="button" aria-label="Afficher le mot de passe" onClick={() => setShow(!show)} style={{ position: 'absolute', right: 12, bottom: 10, background: 'none', border: 'none', cursor: 'pointer' }}>
+            {show ? <EyeOff size={16} color="var(--text-muted)" /> : <Eye size={16} color="var(--text-muted)" />}
+          </button>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Confirmer le mot de passe</label>
+          <input className="input" type={show ? 'text' : 'password'} minLength={8} value={pw2} onChange={(e) => setPw2(e.target.value)} required />
+        </div>
+        <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%', justifyContent: 'center', marginTop: 8 }} disabled={loading}>
+          {loading ? 'Enregistrement…' : 'Enregistrer le mot de passe'}
         </button>
       </form>
     </AuthLayout>

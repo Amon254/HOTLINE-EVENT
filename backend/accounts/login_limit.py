@@ -1,4 +1,5 @@
-"""Connexion limitée : 5 échecs maximum par identifiant et par adresse IP, puis blocage 15 minutes."""
+"""Après 5 échecs (même identifiant, même IP) on propose de réinitialiser le mot de passe.
+Le compte lui-même n'est jamais bloqué : seules les tentatives suivantes depuis cette IP sont mises en pause 15 minutes."""
 from django.core.cache import cache
 from rest_framework.exceptions import AuthenticationFailed, ValidationError
 from rest_framework.response import Response
@@ -35,7 +36,7 @@ class LimitedTokenObtainPairView(TokenObtainPairView):
     def post(self, request, *args, **kwargs):
         k_user, k_ip = _keys(request)
         if (cache.get(k_user, 0) >= MAX_FAILS) or (cache.get(k_ip, 0) >= MAX_FAILS_IP):
-            return Response({'detail': 'Trop de tentatives de connexion. Réessayez dans 15 minutes.', 'code': 'too_many_attempts'}, status=429)
+            return Response({'detail': "Trop d'échecs de connexion. Choisissez un nouveau mot de passe pour continuer.", 'code': 'too_many_attempts', 'reset_available': True}, status=429)
         try:
             resp = super().post(request, *args, **kwargs)
         except (AuthenticationFailed, InvalidToken, ValidationError, TokenError):
@@ -43,7 +44,7 @@ class LimitedTokenObtainPairView(TokenObtainPairView):
             left = MAX_FAILS - _bump(k_user)
             _bump(k_ip)
             if left <= 0:
-                return Response({'detail': 'Trop de tentatives de connexion. Réessayez dans 15 minutes.', 'code': 'too_many_attempts'}, status=429)
+                return Response({'detail': "Trop d'échecs de connexion. Choisissez un nouveau mot de passe pour continuer.", 'code': 'too_many_attempts', 'reset_available': True}, status=429)
             raise
         if resp.status_code == 200:
             cache.delete(k_user)
